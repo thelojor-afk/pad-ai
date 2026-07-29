@@ -169,19 +169,23 @@ These exist only in this repo's frontend, layered on top of the original compone
 
    **Do you Prefer never opening Android Studio at all?** That's fine too — nothing about the build actually requires it:
 
-   - **If you already have the Android SDK installed some other way**, just write `local.properties` yourself:
-
+   - **If you already have the Android SDK installed some other way**, write `local.properties` yourself. This file is parsed as a **Java Properties file**, where backslash is an escape character — so use forward slashes for the path even on Windows, rather than a literal `C:\Users\...\Sdk` (which would get mis-parsed):
      ```bash
-     echo "sdk.dir=/path/to/your/Android/sdk" > android/local.properties
+     # macOS
+     echo "sdk.dir=/Users/<you>/Library/Android/sdk" > android/local.properties
+     # Linux
+     echo "sdk.dir=/home/<you>/Android/Sdk" > android/local.properties
      ```
-
-     Default locations: `%LOCALAPPDATA%\Android\Sdk` (Windows), `~/Library/Android/sdk` (macOS), `~/Android/Sdk` (Linux).
+     ```powershell
+     # Windows PowerShell -- note forward slashes despite being a Windows path
+     Set-Content -Path android/local.properties -Value "sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk"
+     ```
    - **Or skip the file entirely** by setting `ANDROID_SDK_ROOT` instead — Gradle's Android plugin picks it up automatically, no `local.properties` needed (this is what CI pipelines do):
 
      ```powershell
      $env:ANDROID_SDK_ROOT = "C:\Users\<you>\AppData\Local\Android\Sdk"   # PowerShell example
      ```
-   - **If you don't have the SDK at all and never want the full IDE:** grab Google's standalone [&#34;command line tools only&#34;](https://developer.android.com/studio#command-tools) package, unzip it, then pull just what's needed via `sdkmanager`:
+   - **If you don't have the SDK at all and never want the full IDE:** grab Google's standalone ["command line tools only"](https://developer.android.com/studio#command-tools) package, unzip it, then pull just what's needed via `sdkmanager`:
 
      ```bash
      sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
