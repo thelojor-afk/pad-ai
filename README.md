@@ -240,7 +240,7 @@ cd android
 
 Run `./gradlew clean` first if you've changed any Gradle/dependency configuration since the last build.
 
-**Output:** `android/app/build/outputs/apk/debug/app-debug.apk` — install it directly on a connected device via `adb install app-debug.apk`, or drag it onto an emulator window (engine analysis won't work on emulator — see Prerequisites).
+**Output:** `android/app/build/outputs/apk/debug/app-debug.apk` — install it directly on a connected device via `adb install android/app/build/outputs/apk/debug/app-debug.apk`, or drag it onto an emulator window (engine analysis won't work on emulator — see Prerequisites).
 
 If you *are* using Android Studio, opening `android/` and hitting **Run** (once `npx cap sync android` has been run at least once) handles the Gradle build and device install in one step — a convenient shortcut if you're also making native code changes, but not required.
 
