@@ -3,9 +3,7 @@
 #
 # Usage: .\scripts\fetch-stockfish.ps1
 
-# TODO: replace with the actual release tag once published, e.g.
-#   https://github.com/<user>/Let-It-Chessify-apk/releases/download/native-libs/libstockfish.so
-$ReleaseUrl = "https://github.com/<user>/<repo>/releases/download/<tag>/libstockfish.so"
+$ReleaseUrl = "https://github.com/shivanshbtr/Let-It-Chessify-apk/releases/download/native-libs/libstockfish.so"
 
 $Dest = "android/app/src/main/jniLibs/arm64-v8a/libstockfish.so"
 $MinExpectedBytes = 90MB  # sanity floor -- real file is ~108MB
