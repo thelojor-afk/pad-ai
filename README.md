@@ -144,7 +144,7 @@ These exist only in this repo's frontend, layered on top of the original compone
 ### Prerequisites
 
 - **Node.js** (any recent LTS) and npm
-- **JDK 21** — required by Capacitor's `capacitor-android` module. If your system JDK is older, point `JAVA_HOME` at Android Studio's bundled JBR instead of installing a separate JDK:
+- **JDK 21** — required by Capacitor's `capacitor-android` module. If your system JDK is older (JDK 17 is a common current default and will trigger this), point `JAVA_HOME` at Android Studio's bundled JBR instead of installing a separate JDK:
 
   ```powershell
   # Windows PowerShell, current session only
@@ -152,6 +152,17 @@ These exist only in this repo's frontend, layered on top of the original compone
   ```
 
   (set it permanently via System Environment Variables if you don't want to re-run this every session)
+
+  **Symptom if you skip this:** `./gradlew assembleDebug` fails with
+  ```
+  Cannot find a Java installation on your machine (Windows ...) matching:
+  {languageVersion=21, vendor=any vendor, implementation=vendor-specific, nativeImageCapable=false}.
+  Toolchain download repositories have not been configured.
+  ```
+  That's Gradle confirming it found a JDK, just not a 21 — the fix above resolves it. Verify `JAVA_HOME` actually points at a 21 before rebuilding:
+  ```powershell
+  & "$env:JAVA_HOME\bin\java.exe" -version
+  ```
 - **Android Studio** *(optional)* — includes the Android SDK, emulator, and auto-generates a working `local.properties`, all in one step. Not required — see the CLI-only alternative in step 2 below if you'd rather skip it entirely.
 - **Kotlin 2.1.0+** — already pinned in the project's root `build.gradle`, no separate install needed
 - A **physical Android device** for testing engine analysis — Stockfish is bundled only for `arm64-v8a` (covers virtually all real Android phones from the last ~8 years), so it won't run on the default `x86_64` emulator
@@ -203,6 +214,19 @@ These exist only in this repo's frontend, layered on top of the original compone
    ```
 
    Both scripts create the target folder automatically and verify the download actually completed (~108MB) before finishing, so a broken/interrupted download fails loudly instead of silently leaving a corrupt `.so` in place. Only needs to be run once — the file persists locally after that.
+
+   **Windows: if `.ps1` refuses to run,** you'll see:
+   ```
+   ...fetch-stockfish.ps1 is not digitally signed. You cannot run this script on the current system.
+   ```
+   This is PowerShell's default execution policy blocking unsigned scripts — it's not a problem with the script itself. Bypass it for just this one run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\fetch-stockfish.ps1
+   ```
+   Or fix it once for your account so this never comes up again for any local script, not just this one:
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+   ```
 
 ### Build the APK
 
