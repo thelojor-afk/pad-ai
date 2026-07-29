@@ -1,0 +1,8 @@
+{
+  "appId": "com.letitchessify.offline",
+  "appName": "Let It Chessify",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
