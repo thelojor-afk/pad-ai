@@ -6,9 +6,7 @@ set -euo pipefail
 #
 # Usage: ./scripts/fetch-stockfish.sh
 
-# TODO: replace with the actual release tag once published, e.g.
-#   https://github.com/<user>/Let-It-Chessify-apk/releases/download/native-libs/libstockfish.so
-RELEASE_URL="https://github.com/<user>/<repo>/releases/download/<tag>/libstockfish.so"
+RELEASE_URL="https://github.com/shivanshbtr/Let-It-Chessify-apk/releases/download/native-libs/libstockfish.so"
 
 DEST="android/app/src/main/jniLibs/arm64-v8a/libstockfish.so"
 MIN_EXPECTED_BYTES=$((90 * 1024 * 1024))  # sanity floor -- real file is ~108MB
