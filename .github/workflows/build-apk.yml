@@ -25,6 +25,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+          npx cap sync android
       - name: Download Stockfish native binary
         run: bash scripts/fetch-stockfish.sh
       - name: Build debug APK
