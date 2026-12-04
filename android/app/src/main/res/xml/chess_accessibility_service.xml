@@ -4,5 +4,6 @@
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="50"
     android:canPerformGestures="true"
+    android:canTakeScreenshot="true"
     android:description="@string/chess_accessibility_description"
     android:accessibilityFlags="flagDefault" />
