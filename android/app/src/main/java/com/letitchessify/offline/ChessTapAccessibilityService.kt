@@ -33,6 +33,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
     private var panel: View? = null
     private var expanded = false
     private var orientationWhite = true
+    private var turnWhite = true
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
@@ -128,6 +129,13 @@ class ChessTapAccessibilityService : AccessibilityService() {
                 text = if (orientationWhite) "Orientasi: Putih di bawah" else "Orientasi: Hitam di bawah"
             }
         }
+        val turn = Button(this).apply {
+            text = if (turnWhite) "Giliran: Putih" else "Giliran: Hitam"
+            setOnClickListener {
+                turnWhite = !turnWhite
+                text = if (turnWhite) "Giliran: Putih" else "Giliran: Hitam"
+            }
+        }
         val execute = Button(this).apply {
             text = "JALANKAN LANGKAH"
             setOnClickListener {
@@ -160,21 +168,16 @@ class ChessTapAccessibilityService : AccessibilityService() {
         val auto = Button(this).apply {
             text = "DETEKSI + JALANKAN OTOMATIS"
             setOnClickListener {
-                if (!orientationWhite) {
-                    AlertDialog.Builder(this@ChessTapAccessibilityService)
-                        .setTitle("Konfirmasi sisi bermain")
-                        .setMessage("Papan diasumsikan Hitam di bawah dan giliran Hitam. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
-                        .setNegativeButton("BATAL", null)
-                        .setPositiveButton("MULAI") { _, _ -> ScreenChessController(this@ChessTapAccessibilityService).detectAndPlay(false) }
-                        .show()
-                } else {
-                    AlertDialog.Builder(this@ChessTapAccessibilityService)
-                        .setTitle("Deteksi dan jalankan")
-                        .setMessage("Pad SE Chess AI akan membaca layar, mengenali papan dan bidak, memeriksa keyakinan deteksi, menganalisis Stockfish, lalu mengetuk satu langkah. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
-                        .setNegativeButton("BATAL", null)
-                        .setPositiveButton("MULAI") { _, _ -> ScreenChessController(this@ChessTapAccessibilityService).detectAndPlay(true) }
-                        .show()
-                }
+                val side = if (turnWhite) "Putih" else "Hitam"
+                val bottom = if (orientationWhite) "Putih" else "Hitam"
+                AlertDialog.Builder(this@ChessTapAccessibilityService)
+                    .setTitle("Deteksi dan jalankan")
+                    .setMessage("Orientasi: $bottom di bawah. Giliran: $side. Aplikasi akan membaca layar, mengenali papan, memeriksa posisi, menganalisis Stockfish, lalu mengetuk satu langkah. Pastikan pilihan benar. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
+                    .setNegativeButton("BATAL", null)
+                    .setPositiveButton("MULAI") { _, _ ->
+                        ScreenChessController(this@ChessTapAccessibilityService).detectAndPlay(orientationWhite, turnWhite)
+                    }
+                    .show()
             }
         }
         val open = Button(this).apply {
@@ -189,7 +192,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
         val stop = Button(this).apply { text = "STOP / TUTUP"; setOnClickListener { hidePanel() } }
         box.addView(heading); box.addView(guide); box.addView(move)
         box.addView(xInput); box.addView(yInput); box.addView(sizeInput)
-        box.addView(orientation); box.addView(execute); box.addView(auto); box.addView(open); box.addView(stop)
+        box.addView(orientation); box.addView(turn); box.addView(execute); box.addView(auto); box.addView(open); box.addView(stop)
         panel = box
         val params = overlayParams(dp(260), WindowManager.LayoutParams.WRAP_CONTENT).apply {
             x = dp(78)
