@@ -43,4 +43,4 @@ Pengenal suara bawaan Android hanya bekerja offline jika perangkat menyediakan l
 5. Build/test dan pengujian nyata di Redmi Pad SE sebelum APK dibagikan.
 
 ## Pemeriksaan otomatis
-Workflow `Android source checks` menjalankan kompilasi dan unit test pada GitHub-hosted runner. Workflow ini hanya menguji kode sumber; tidak menerbitkan APK dan tidak menyentuh runner Termux pribadi.\n\n## Build\nProyek memakai Android Gradle Plugin, Kotlin, dan Jetpack Compose. Build belum dinyatakan lulus; perlu dijalankan pada lingkungan Android SDK yang sesuai.
+Workflow `Android source checks` menjalankan kompilasi dan unit test pada GitHub-hosted runner (penyesuaian setup SDK masih diverifikasi). Workflow ini hanya menguji kode sumber; tidak menerbitkan APK dan tidak menyentuh runner Termux pribadi.\n\n## Build\nProyek memakai Android Gradle Plugin, Kotlin, dan Jetpack Compose. Build belum dinyatakan lulus; perlu dijalankan pada lingkungan Android SDK yang sesuai.
