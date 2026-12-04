@@ -16,6 +16,9 @@ class PadAccessibilityService : AccessibilityService() {
             when (intent?.getStringExtra("action")) {
                 "BACK" -> performGlobalAction(GLOBAL_ACTION_BACK)
                 "HOME" -> performGlobalAction(GLOBAL_ACTION_HOME)
+                "RECENTS" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+                "NOTIFICATIONS" -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+                "QUICK_SETTINGS" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
                 "SCROLL_DOWN" -> scrollWindow(true)
                 "SCROLL_UP" -> scrollWindow(false)
             }
