@@ -3,6 +3,7 @@ package com.letitchessify.offline
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * One-shot automatic screen workflow for permitted local/practice chess boards.
@@ -13,15 +14,32 @@ import android.widget.Toast
 class ScreenChessController(private val service: ChessTapAccessibilityService) {
     private val models by lazy { ModelRunner(service) }
     private val engine by lazy { StockfishEngine(service) }
+    private val running = AtomicBoolean(false)
+    @Volatile private var cancelled = false
+
+    fun stopAutomation() { cancelled = true }
 
     fun detectAndPlay(whiteAtBottom: Boolean, whiteToMove: Boolean) {
+        if (!running.compareAndSet(false, true)) {
+            notify("Proses otomatis sedang berjalan")
+            return
+        }
+        cancelled = false
         ChessTapAccessibilityService.captureScreen { screenshot, error ->
             if (screenshot == null) {
+                running.set(false)
                 notify(error ?: "Gagal mengambil screenshot layar")
+                return@captureScreen
+            }
+            if (cancelled) {
+                screenshot.recycle()
+                running.set(false)
+                notify("Otomatisasi dihentikan")
                 return@captureScreen
             }
             Thread {
                 try {
+                    if (cancelled) return@Thread
                     val originalWidth = screenshot.width.toFloat()
                     val originalHeight = screenshot.height.toFloat()
                     val bitmap = models.downscaleBitmapIfNeeded(screenshot)
@@ -41,6 +59,7 @@ class ScreenChessController(private val service: ChessTapAccessibilityService) {
                         return@Thread
                     }
 
+                    if (cancelled) { notify("Otomatisasi dihentikan sebelum langkah dijalankan"); return@Thread }
                     val placement = if (whiteAtBottom) classified.fen.substringBefore(' ') else rotatePlacement(classified.fen.substringBefore(' '))
                     val turn = if (whiteToMove) "w" else "b"
                     val fen = "$placement $turn - - 0 1"
@@ -52,14 +71,19 @@ class ScreenChessController(private val service: ChessTapAccessibilityService) {
                     val to = squareCenter(uci.substring(2, 4), detected.grid, whiteAtBottom)
                     val sx = originalWidth / bitmap.width.toFloat()
                     val sy = originalHeight / bitmap.height.toFloat()
+                    if (cancelled) { notify("Otomatisasi dihentikan sebelum mengetuk"); return@Thread }
                     val tappedFrom = service.tap(from.first * sx, from.second * sy)
                     if (!tappedFrom) throw IllegalStateException("Ketukan kotak asal gagal")
                     Thread.sleep(220)
+                    if (cancelled) { notify("Dihentikan setelah memilih kotak asal; tujuan tidak diketuk"); return@Thread }
                     val tappedTo = service.tap(to.first * sx, to.second * sy)
                     if (!tappedTo) throw IllegalStateException("Ketukan kotak tujuan gagal")
                     notify("Terdeteksi otomatis • ${uci.uppercase()} dijalankan")
                 } catch (e: Exception) {
                     notify("Auto gagal: ${e.message ?: "kesalahan tidak diketahui"}")
+                } finally {
+                    screenshot.recycle()
+                    running.set(false)
                 }
             }.start()
         }
