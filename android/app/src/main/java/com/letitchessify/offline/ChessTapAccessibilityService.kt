@@ -214,7 +214,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
             setOnClickListener {
                 stopActiveAutomation?.invoke()
                 stopActiveAutomation = null
-                Toast.makeText(this@ChessTapAccessibilityService, "Perintah berhenti dikirim", Toast.LENGTH_SHORT).showAsAccessibilityOverlay()
+                Toast.makeText(this@ChessTapAccessibilityService, "Perintah berhenti dikirim", Toast.LENGTH_SHORT).show()
                 hidePanel()
             }
         }
