@@ -13,9 +13,9 @@ object VoiceCommandParser {
 
     fun parse(input: String): Result {
         var text = Normalizer.normalize(input.lowercase(Locale("id", "ID")), Normalizer.Form.NFD)
-            .replace(Regex("\\\\p{Mn}+"), "")
+            .replace(Regex("""\p{Mn}+"""), "")
             .replace(Regex("[^a-z0-9 ]"), " ")
-            .replace(Regex("\\\\s+"), " ")
+            .replace(Regex("""\s+"""), " ")
             .trim()
 
         // Allow common polite lead-ins without making matching fuzzy.
