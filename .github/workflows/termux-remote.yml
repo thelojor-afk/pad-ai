@@ -12,7 +12,7 @@ jobs:
   execute-safe-command:
     if: github.event.issue.number == 1 && github.event.issue.pull_request == null && github.event.comment.user.login == 'thelojor-afk'
     runs-on: [self-hosted, Linux, ARM64]
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: Validate and run allowlisted diagnostic command
         id: run
@@ -24,15 +24,21 @@ jobs:
           case "$REQUEST" in
             "/termux help")
               RESULT="$(cat <<'HELP'
-          Perintah yang tersedia:
+          Perintah diagnostik:
           /termux help       - daftar perintah
           /termux status     - pengguna, host, uptime, dan disk HOME
           /termux pwd        - lokasi HOME dan direktori kerja
           /termux list-home  - daftar isi HOME
-          /termux disk       - penggunaan disk HOME dan penyimpanan Android jika terpasang
-          /termux memory     - ringkasan RAM dari /proc/meminfo
-          /termux system     - versi kernel dan arsitektur
+          /termux disk       - kapasitas disk dan shared storage Android
+          /termux memory     - ringkasan RAM dan swap
+          /termux system     - kernel dan arsitektur
           /termux date       - waktu lokal perangkat
+          /termux processes  - proses teratas berdasarkan CPU
+          /termux projects   - folder proyek di HOME (maksimal 2 tingkat)
+          /termux git        - status repo Git di HOME (maksimal 15 repo)
+          /termux packages   - ringkasan paket Debian terpasang
+          /termux network    - alamat interface dan routing jaringan
+          /termux tools      - versi tool pengembangan yang tersedia
           HELP
           )"
               ;;
@@ -46,7 +52,7 @@ jobs:
               RESULT="$(ls -la "$HOME")"
               ;;
             "/termux disk")
-              RESULT="$(printf '%s\n' 'HOME:'; df -h "$HOME"; if [ -d /storage/emulated/0 ]; then printf '\n%s\n' 'ANDROID SHARED STORAGE:'; df -h /storage/emulated/0; else printf '\nAndroid shared storage is not mounted in this runner environment.'; fi)"
+              RESULT="$(printf '%s\n' 'HOME:'; df -hT "$HOME"; if [ -d /storage/emulated/0 ]; then printf '\n%s\n' 'ANDROID SHARED STORAGE:'; df -hT /storage/emulated/0; else printf '\nAndroid shared storage is not mounted in this runner environment.'; fi)"
               ;;
             "/termux memory")
               RESULT="$(grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo)"
@@ -56,6 +62,24 @@ jobs:
               ;;
             "/termux date")
               RESULT="$(date '+%Y-%m-%d %H:%M:%S %Z (%z)')"
+              ;;
+            "/termux processes")
+              RESULT="$(ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 16)"
+              ;;
+            "/termux projects")
+              RESULT="$(find "$HOME" -mindepth 1 -maxdepth 2 -type d ! -path '*/.*' -print 2>/dev/null | sort | head -n 80)"
+              ;;
+            "/termux git")
+              RESULT="$(found=0; while IFS= read -r gitdir; do repo="${gitdir%/.git}"; found=$((found+1)); printf '\n--- %s ---\n' "$repo"; git -C "$repo" status --short --branch 2>&1 || true; [ "$found" -lt 15 ] || break; done < <(find "$HOME" -mindepth 2 -maxdepth 5 -type d -name .git -print 2>/dev/null); [ "$found" -gt 0 ] || printf 'No Git repositories found within scan depth.')"
+              ;;
+            "/termux packages")
+              RESULT="$(if command -v dpkg-query >/dev/null 2>&1; then mapfile -t pkgs < <(dpkg-query -W -f='${binary:Package}\n' 2>/dev/null); printf 'Installed Debian packages: %s\n' "${#pkgs[@]}"; printf '%s\n' "${pkgs[@]:0:35}"; else echo 'dpkg-query is unavailable'; fi)"
+              ;;
+            "/termux network")
+              RESULT="$(if command -v ip >/dev/null 2>&1; then printf '%s\n' 'INTERFACES:'; ip -brief addr; printf '\n%s\n' 'ROUTES:'; ip route; else echo 'ip command is unavailable'; fi)"
+              ;;
+            "/termux tools")
+              RESULT="$(for tool in git python python3 node npm curl wget termux-info; do if command -v "$tool" >/dev/null 2>&1; then printf '%-12s %s\n' "$tool" "$("$tool" --version 2>&1 | head -n 1)"; else printf '%-12s unavailable\n' "$tool"; fi; done)"
               ;;
             *)
               echo "Command rejected: not in the exact allowlist."
