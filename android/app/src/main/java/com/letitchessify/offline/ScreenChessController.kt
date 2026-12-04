@@ -1,6 +1,5 @@
 package com.letitchessify.offline
 
-import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -61,16 +60,11 @@ class ScreenChessController(private val service: ChessTapAccessibilityService) {
                     notify("Terdeteksi otomatis • ${uci.uppercase()} dijalankan")
                 } catch (e: Exception) {
                     notify("Auto gagal: ${e.message ?: "kesalahan tidak diketahui"}")
-                } finally {
-                    if (screenshot !== bitmapSafe(screenshot)) {
-                        // no-op: original screenshot ownership stays with Android callback
-                    }
                 }
             }.start()
         }
     }
 
-    private fun bitmapSafe(bitmap: Bitmap) = bitmap
 
     private fun rotatePlacement(placement: String): String {
         val rows = placement.split("/")
