@@ -27,6 +27,16 @@ class OfflineSpeechController(private val context: Context) {
 
     fun isOfflineEngineAvailable(): Boolean = installer.isInstalled()
 
+    fun installModel(
+        onProgress: (Int, String) -> Unit,
+        onComplete: (Result<Unit>) -> Unit
+    ) {
+        installer.install(
+            onProgress = { onProgress(it.percent, it.currentFile) },
+            onComplete = { result -> onComplete(result.map { Unit }) }
+        )
+    }
+
     fun listen(onText: (String) -> Unit, onStatus: (String) -> Unit) {
         if (!isOfflineEngineAvailable()) {
             onStatus("Model suara Indonesia belum dipasang. Buka Pengaturan lalu unduh model terlebih dahulu.")
