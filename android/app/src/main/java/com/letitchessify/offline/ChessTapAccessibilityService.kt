@@ -102,6 +102,10 @@ class ChessTapAccessibilityService : AccessibilityService() {
             setBackgroundColor(0xEE18251D.toInt())
             elevation = dp(10).toFloat()
         }
+        val guide = TextView(this).apply {
+            text = "Atur X/Y sudut kiri-atas dan ukuran papan dalam piksel layar. Pastikan area papan berbentuk persegi."
+            textSize = 10f; setTextColor(0xFFB9C9BC.toInt()); setPadding(0, 0, 0, dp(6))
+        }
         val heading = TextView(this).apply {
             text = "PAD SE CHESS AI"
             textSize = 13f; typeface = Typeface.DEFAULT_BOLD
@@ -160,12 +164,14 @@ class ChessTapAccessibilityService : AccessibilityService() {
             }
         }
         val stop = Button(this).apply { text = "STOP / TUTUP"; setOnClickListener { hidePanel() } }
-        box.addView(heading); box.addView(move)
+        box.addView(heading); box.addView(guide); box.addView(move)
         box.addView(xInput); box.addView(yInput); box.addView(sizeInput)
         box.addView(orientation); box.addView(execute); box.addView(open); box.addView(stop)
         panel = box
         val params = overlayParams(dp(260), WindowManager.LayoutParams.WRAP_CONTENT).apply {
-            x = dp(78); flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            x = dp(78)
+            flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
         windowManager?.addView(box, params)
         expanded = true
