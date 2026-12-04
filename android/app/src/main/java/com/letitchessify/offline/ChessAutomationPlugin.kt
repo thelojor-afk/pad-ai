@@ -2,6 +2,8 @@ package com.letitchessify.offline
 
 import android.content.Intent
 import android.provider.Settings
+import android.os.Handler
+import android.os.Looper
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
@@ -47,7 +49,7 @@ class ChessAutomationPlugin : Plugin() {
             val first = ChessTapAccessibilityService.tapAt(fromX, fromY)
             if (first) Thread.sleep(180)
             val second = first && ChessTapAccessibilityService.tapAt(toX, toY)
-            activity.runOnUiThread {
+            Handler(Looper.getMainLooper()).post {
                 if (second) call.resolve(com.getcapacitor.JSObject().put("success", true))
                 else call.reject("Ketukan gagal atau dibatalkan")
             }
