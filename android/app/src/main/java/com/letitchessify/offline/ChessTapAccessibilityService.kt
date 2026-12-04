@@ -2,27 +2,32 @@ package com.letitchessify.offline
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Floating controls and gesture bridge for user-confirmed local/practice moves. */
+/** Floating controls and user-confirmed gesture bridge for local/practice boards. */
 class ChessTapAccessibilityService : AccessibilityService() {
     private var windowManager: WindowManager? = null
     private var bubble: View? = null
     private var panel: View? = null
     private var expanded = false
+    private var orientationWhite = true
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
@@ -58,7 +63,6 @@ class ChessTapAccessibilityService : AccessibilityService() {
             setBackgroundColor(0xFF246B45.toInt())
             elevation = dp(8).toFloat()
             contentDescription = "Pad SE Chess AI - buka kontrol"
-            setOnClickListener { togglePanel() }
         }
         bubble = chip
         val params = overlayParams(dp(54), dp(54)).apply {
@@ -66,32 +70,22 @@ class ChessTapAccessibilityService : AccessibilityService() {
         }
         windowManager?.addView(chip, params)
         chip.setOnTouchListener(object : View.OnTouchListener {
-            var startX = 0
-            var startY = 0
-            var downX = 0f
-            var downY = 0f
-            var dragged = false
+            var startX = 0; var startY = 0; var downX = 0f; var downY = 0f; var dragged = false
             override fun onTouch(v: View, event: MotionEvent): Boolean {
                 val lp = v.layoutParams as WindowManager.LayoutParams
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        startX = lp.x; startY = lp.y
-                        downX = event.rawX; downY = event.rawY
-                        dragged = false
+                        startX = lp.x; startY = lp.y; downX = event.rawX; downY = event.rawY; dragged = false
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = (event.rawX - downX).toInt()
-                        val dy = (event.rawY - downY).toInt()
+                        val dx = (event.rawX - downX).toInt(); val dy = (event.rawY - downY).toInt()
                         if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > dp(6)) dragged = true
                         lp.x = startX + dx; lp.y = startY + dy
                         windowManager?.updateViewLayout(v, lp)
                         return true
                     }
-                    MotionEvent.ACTION_UP -> {
-                        if (!dragged) togglePanel()
-                        return true
-                    }
+                    MotionEvent.ACTION_UP -> { if (!dragged) togglePanel(); return true }
                 }
                 return false
             }
@@ -108,10 +102,51 @@ class ChessTapAccessibilityService : AccessibilityService() {
         }
         val heading = TextView(this).apply {
             text = "PAD SE CHESS AI"
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(0, 0, 0, dp(8))
+            textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(0xFFFFFFFF.toInt()); setPadding(0, 0, 0, dp(6))
+        }
+        val move = TextView(this).apply {
+            text = "Langkah Stockfish: " + (suggestedMove() ?: "belum ada")
+            textSize = 12f; setTextColor(0xFFFFD180.toInt()); setPadding(0, 0, 0, dp(6))
+        }
+        val xInput = numberField("X kiri papan (px)", "40")
+        val yInput = numberField("Y atas papan (px)", "200")
+        val sizeInput = numberField("Ukuran papan (px)", "600")
+        val orientation = Button(this).apply {
+            text = if (orientationWhite) "Orientasi: Putih di bawah" else "Orientasi: Hitam di bawah"
+            setOnClickListener {
+                orientationWhite = !orientationWhite
+                text = if (orientationWhite) "Orientasi: Putih di bawah" else "Orientasi: Hitam di bawah"
+            }
+        }
+        val execute = Button(this).apply {
+            text = "JALANKAN LANGKAH"
+            setOnClickListener {
+                val uci = suggestedMove()
+                val left = xInput.text.toString().toFloatOrNull()
+                val top = yInput.text.toString().toFloatOrNull()
+                val size = sizeInput.text.toString().toFloatOrNull()
+                if (uci == null || left == null || top == null || size == null || size !in 160f..3000f || left < 0 || top < 0) {
+                    Toast.makeText(this@ChessTapAccessibilityService, "Isi koordinat dan kirim langkah dari analisis terlebih dahulu", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                val points = movePoints(uci, left, top, size, orientationWhite)
+                AlertDialog.Builder(this@ChessTapAccessibilityService)
+                    .setTitle("Konfirmasi langkah")
+                    .setMessage("Langkah $uci akan mengetuk dua kotak pada area papan yang kamu atur. Gunakan hanya pada papan latihan lokal atau aplikasi yang mengizinkan otomatisasi.")
+                    .setNegativeButton("BATAL", null)
+                    .setPositiveButton("KONFIRMASI & TAP") { _, _ ->
+                        Thread {
+                            val first = tap(points.first, points.second)
+                            if (first) Thread.sleep(180)
+                            val second = first && tap(points.third, points.fourth)
+                            runOnUiThread {
+                                Toast.makeText(this@ChessTapAccessibilityService,
+                                    if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
+                            }
+                        }.start()
+                    }.show()
+            }
         }
         val open = Button(this).apply {
             text = "BUKA APLIKASI"
@@ -122,26 +157,43 @@ class ChessTapAccessibilityService : AccessibilityService() {
                 hidePanel()
             }
         }
-        val stop = Button(this).apply {
-            text = "STOP / TUTUP"
-            setOnClickListener { hidePanel() }
-        }
-        box.addView(heading)
-        box.addView(open)
-        box.addView(stop)
+        val stop = Button(this).apply { text = "STOP / TUTUP"; setOnClickListener { hidePanel() } }
+        box.addView(heading); box.addView(move)
+        box.addView(xInput); box.addView(yInput); box.addView(sizeInput)
+        box.addView(orientation); box.addView(execute); box.addView(open); box.addView(stop)
         panel = box
-        val params = overlayParams(dp(220), WindowManager.LayoutParams.WRAP_CONTENT).apply {
-            x = dp(78)
-            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+        val params = overlayParams(dp(260), WindowManager.LayoutParams.WRAP_CONTENT).apply {
+            x = dp(78); flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
         }
         windowManager?.addView(box, params)
         expanded = true
     }
 
+    private fun numberField(hintText: String, initial: String) = EditText(this).apply {
+        hint = hintText; setText(initial); textSize = 13f
+        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        setSingleLine(true); setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFFB0B0B0.toInt())
+    }
+
+    private fun suggestedMove(): String? =
+        getSharedPreferences("chess_automation", 0).getString("suggested_uci", null)
+
+    private fun movePoints(uci: String, left: Float, top: Float, size: Float, white: Boolean): FloatArray {
+        fun center(square: String): Pair<Float, Float> {
+            val file = square[0] - 'a'
+            val rank = square[1] - '1'
+            val col = if (white) file else 7 - file
+            val row = if (white) 7 - rank else rank
+            val cell = size / 8f
+            return Pair(left + (col + 0.5f) * cell, top + (row + 0.5f) * cell)
+        }
+        val from = center(uci.substring(0, 2)); val to = center(uci.substring(2, 4))
+        return floatArrayOf(from.first, from.second, to.first, to.second)
+    }
+
     private fun hidePanel() {
         panel?.let { try { windowManager?.removeView(it) } catch (_: Exception) {} }
-        panel = null
-        expanded = false
+        panel = null; expanded = false
     }
 
     private fun removeOverlay() {
@@ -154,18 +206,12 @@ class ChessTapAccessibilityService : AccessibilityService() {
         if (x < 0f || y < 0f) return false
         val path = Path().apply { moveTo(x, y) }
         val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 70))
-            .build()
+            .addStroke(GestureDescription.StrokeDescription(path, 0, 70)).build()
         val latch = CountDownLatch(1)
         var completed = false
         val accepted = dispatchGesture(gesture, object : GestureResultCallback() {
-            override fun onCompleted(gestureDescription: GestureDescription?) {
-                completed = true
-                latch.countDown()
-            }
-            override fun onCancelled(gestureDescription: GestureDescription?) {
-                latch.countDown()
-            }
+            override fun onCompleted(gestureDescription: GestureDescription?) { completed = true; latch.countDown() }
+            override fun onCancelled(gestureDescription: GestureDescription?) { latch.countDown() }
         }, null)
         if (!accepted) return false
         latch.await(1200, TimeUnit.MILLISECONDS)
