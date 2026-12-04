@@ -5,12 +5,15 @@ import android.accessibilityservice.GestureDescription
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Path
+import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.os.Handler
+import android.os.Build
 import android.os.Looper
 import android.text.InputType
 import android.view.Gravity
+import android.view.Display
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -154,6 +157,26 @@ class ChessTapAccessibilityService : AccessibilityService() {
                     }.show()
             }
         }
+        val auto = Button(this).apply {
+            text = "DETEKSI + JALANKAN OTOMATIS"
+            setOnClickListener {
+                if (!orientationWhite) {
+                    AlertDialog.Builder(this@ChessTapAccessibilityService)
+                        .setTitle("Konfirmasi sisi bermain")
+                        .setMessage("Papan diasumsikan Hitam di bawah dan giliran Hitam. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
+                        .setNegativeButton("BATAL", null)
+                        .setPositiveButton("MULAI") { _, _ -> ScreenChessController(this@ChessTapAccessibilityService).detectAndPlay(false) }
+                        .show()
+                } else {
+                    AlertDialog.Builder(this@ChessTapAccessibilityService)
+                        .setTitle("Deteksi dan jalankan")
+                        .setMessage("Pad SE Chess AI akan membaca layar, mengenali papan dan bidak, memeriksa keyakinan deteksi, menganalisis Stockfish, lalu mengetuk satu langkah. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
+                        .setNegativeButton("BATAL", null)
+                        .setPositiveButton("MULAI") { _, _ -> ScreenChessController(this@ChessTapAccessibilityService).detectAndPlay(true) }
+                        .show()
+                }
+            }
+        }
         val open = Button(this).apply {
             text = "BUKA APLIKASI"
             setOnClickListener {
@@ -166,7 +189,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
         val stop = Button(this).apply { text = "STOP / TUTUP"; setOnClickListener { hidePanel() } }
         box.addView(heading); box.addView(guide); box.addView(move)
         box.addView(xInput); box.addView(yInput); box.addView(sizeInput)
-        box.addView(orientation); box.addView(execute); box.addView(open); box.addView(stop)
+        box.addView(orientation); box.addView(execute); box.addView(auto); box.addView(open); box.addView(stop)
         panel = box
         val params = overlayParams(dp(260), WindowManager.LayoutParams.WRAP_CONTENT).apply {
             x = dp(78)
@@ -175,6 +198,35 @@ class ChessTapAccessibilityService : AccessibilityService() {
         }
         windowManager?.addView(box, params)
         expanded = true
+    }
+
+    fun requestScreenCapture(callback: (Bitmap?, String?) -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            callback(null, "Deteksi layar otomatis membutuhkan Android 11 atau lebih baru")
+            return
+        }
+        try {
+            takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+                override fun onSuccess(screenshot: ScreenshotResult) {
+                    try {
+                        val buffer = screenshot.hardwareBuffer
+                        val hardwareBitmap = Bitmap.wrapHardwareBuffer(buffer, screenshot.colorSpace)
+                        val softwareBitmap = hardwareBitmap?.copy(Bitmap.Config.ARGB_8888, false)
+                        hardwareBitmap?.recycle()
+                        buffer.close()
+                        callback(softwareBitmap, if (softwareBitmap == null) "Gagal membaca hasil screenshot" else null)
+                    } catch (e: Exception) {
+                        callback(null, "Gagal memproses screenshot: ${e.message}")
+                    }
+                }
+
+                override fun onFailure(errorCode: Int) {
+                    callback(null, "Android menolak screenshot (kode $errorCode)")
+                }
+            })
+        } catch (e: Exception) {
+            callback(null, "Screenshot tidak tersedia: ${e.message}")
+        }
     }
 
     private fun numberField(hintText: String, initial: String) = EditText(this).apply {
@@ -229,6 +281,11 @@ class ChessTapAccessibilityService : AccessibilityService() {
     companion object {
         @Volatile private var instance: ChessTapAccessibilityService? = null
         fun isConnected() = instance != null
+        fun captureScreen(callback: (Bitmap?, String?) -> Unit) {
+            val service = instance
+            if (service == null) callback(null, "Aktifkan layanan Aksesibilitas Pad SE Chess AI terlebih dahulu")
+            else service.requestScreenCapture(callback)
+        }
         fun tapAt(x: Float, y: Float) = instance?.tap(x, y) ?: false
     }
 }
