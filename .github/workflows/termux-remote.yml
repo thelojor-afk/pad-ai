@@ -14,7 +14,7 @@ jobs:
     runs-on: [self-hosted, Linux, ARM64]
     timeout-minutes: 2
     steps:
-      - name: Validate and run allowlisted read-only command
+      - name: Validate and run allowlisted diagnostic command
         id: run
         shell: bash
         env:
@@ -22,8 +22,22 @@ jobs:
         run: |
           set -euo pipefail
           case "$REQUEST" in
+            "/termux help")
+              RESULT="$(cat <<'HELP'
+          Perintah yang tersedia:
+          /termux help       - daftar perintah
+          /termux status     - pengguna, host, uptime, dan disk HOME
+          /termux pwd        - lokasi HOME dan direktori kerja
+          /termux list-home  - daftar isi HOME
+          /termux disk       - penggunaan disk HOME dan penyimpanan Android jika terpasang
+          /termux memory     - ringkasan RAM dari /proc/meminfo
+          /termux system     - versi kernel dan arsitektur
+          /termux date       - waktu lokal perangkat
+          HELP
+          )"
+              ;;
             "/termux status")
-              RESULT="$(printf 'USER: '; id -un; printf 'HOST: '; hostname; printf '\nUPTIME:\n'; uptime; printf '\nDISK:\n'; df -h "$HOME" | tail -n 1)"
+              RESULT="$(printf 'USER: '; id -un; printf 'HOST: '; hostname; printf '\nUPTIME:\n'; uptime; printf '\nDISK HOME:\n'; df -h "$HOME" | tail -n 1)"
               ;;
             "/termux pwd")
               RESULT="$(printf 'HOME=%s\nWORKDIR=%s\n' "$HOME" "$PWD")"
@@ -31,8 +45,20 @@ jobs:
             "/termux list-home")
               RESULT="$(ls -la "$HOME")"
               ;;
+            "/termux disk")
+              RESULT="$(printf '%s\n' 'HOME:'; df -h "$HOME"; if [ -d /storage/emulated/0 ]; then printf '\n%s\n' 'ANDROID SHARED STORAGE:'; df -h /storage/emulated/0; else printf '\nAndroid shared storage is not mounted in this runner environment.'; fi)"
+              ;;
+            "/termux memory")
+              RESULT="$(grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo)"
+              ;;
+            "/termux system")
+              RESULT="$(uname -a)"
+              ;;
+            "/termux date")
+              RESULT="$(date '+%Y-%m-%d %H:%M:%S %Z (%z)')"
+              ;;
             *)
-              echo "Command rejected: not in the exact read-only allowlist."
+              echo "Command rejected: not in the exact allowlist."
               exit 1
               ;;
           esac
@@ -53,5 +79,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: '### Termux result\n\n```text\n' + result.slice(0, 12000) + '\n```'
+              body: '### Termux result\n\n\x60\x60\x60text\n' + result.slice(0, 12000) + '\n\x60\x60\x60'
             });
