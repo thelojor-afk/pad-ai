@@ -145,7 +145,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
                 val top = yInput.text.toString().toFloatOrNull()
                 val size = sizeInput.text.toString().toFloatOrNull()
                 if (uci == null || left == null || top == null || size == null || size !in 160f..3000f || left < 0 || top < 0) {
-                    Toast.makeText(this@ChessTapAccessibilityService, "Isi koordinat dan kirim langkah dari analisis terlebih dahulu", Toast.LENGTH_LONG).showAsAccessibilityOverlay()
+                    Toast.makeText(this@ChessTapAccessibilityService, "Isi koordinat dan kirim langkah dari analisis terlebih dahulu", Toast.LENGTH_LONG).show()
                     return@setOnClickListener
                 }
                 val points = movePoints(uci, left, top, size, orientationWhite)
@@ -160,7 +160,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
                             val second = first && tap(points[2], points[3])
                             Handler(Looper.getMainLooper()).post {
                                 Toast.makeText(this@ChessTapAccessibilityService,
-                                    if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).showAsAccessibilityOverlay()
+                                    if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
                             }
                         }.start()
                     }.showAsAccessibilityOverlay()
