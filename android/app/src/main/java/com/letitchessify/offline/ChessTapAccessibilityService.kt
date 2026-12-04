@@ -34,7 +34,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
     private var expanded = false
     private var orientationWhite = true
     private var turnWhite = true
-    @Volatile private var activeController: ScreenChessController? = null
+    @Volatile private var stopActiveAutomation: (() -> Unit)? = null
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
@@ -177,8 +177,25 @@ class ChessTapAccessibilityService : AccessibilityService() {
                     .setNegativeButton("BATAL", null)
                     .setPositiveButton("MULAI") { _, _ ->
                         val controller = ScreenChessController(this@ChessTapAccessibilityService)
-                        activeController = controller
+                        stopActiveAutomation = { controller.stopAutomation() }
                         controller.detectAndPlay(orientationWhite, turnWhite)
+                    }
+                    .show()
+            }
+        }
+        val repeatAuto = Button(this).apply {
+            text = "MAIN OTOMATIS BERULANG"
+            setOnClickListener {
+                val side = if (turnWhite) "Putih" else "Hitam"
+                val bottom = if (orientationWhite) "Putih" else "Hitam"
+                AlertDialog.Builder(this@ChessTapAccessibilityService)
+                    .setTitle("Mode otomatis berulang")
+                    .setMessage("Orientasi: $bottom di bawah. Sisi yang dimainkan: $side. Mulai hanya saat giliran sisi ini. Aplikasi akan menjalankan maksimal 30 langkah, menunggu langkah lawan, dan berhenti jika papan tidak terbaca yakin atau tidak berubah. Gunakan hanya pada papan latihan lokal atau aplikasi yang secara jelas mengizinkan otomatisasi.")
+                    .setNegativeButton("BATAL", null)
+                    .setPositiveButton("MULAI") { _, _ ->
+                        val controller = ContinuousScreenChessController(this@ChessTapAccessibilityService)
+                        stopActiveAutomation = { controller.stopAutomation() }
+                        controller.start(orientationWhite, turnWhite, 30)
                     }
                     .show()
             }
@@ -195,15 +212,15 @@ class ChessTapAccessibilityService : AccessibilityService() {
         val stop = Button(this).apply {
             text = "STOP OTOMATISASI"
             setOnClickListener {
-                activeController?.stopAutomation()
-                activeController = null
+                stopActiveAutomation?.invoke()
+                stopActiveAutomation = null
                 Toast.makeText(this@ChessTapAccessibilityService, "Perintah berhenti dikirim", Toast.LENGTH_SHORT).show()
                 hidePanel()
             }
         }
         box.addView(heading); box.addView(guide); box.addView(move)
         box.addView(xInput); box.addView(yInput); box.addView(sizeInput)
-        box.addView(orientation); box.addView(turn); box.addView(execute); box.addView(auto); box.addView(open); box.addView(stop)
+        box.addView(orientation); box.addView(turn); box.addView(execute); box.addView(auto); box.addView(repeatAuto); box.addView(open); box.addView(stop)
         panel = box
         val params = overlayParams(dp(260), WindowManager.LayoutParams.WRAP_CONTENT).apply {
             x = dp(78)
