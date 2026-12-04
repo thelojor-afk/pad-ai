@@ -143,9 +143,9 @@ class ChessTapAccessibilityService : AccessibilityService() {
                     .setNegativeButton("BATAL", null)
                     .setPositiveButton("KONFIRMASI & TAP") { _, _ ->
                         Thread {
-                            val first = tap(points.first, points.second)
+                            val first = tap(points[0], points[1])
                             if (first) Thread.sleep(180)
-                            val second = first && tap(points.third, points.fourth)
+                            val second = first && tap(points[2], points[3])
                             Handler(Looper.getMainLooper()).post {
                                 Toast.makeText(this@ChessTapAccessibilityService,
                                     if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
