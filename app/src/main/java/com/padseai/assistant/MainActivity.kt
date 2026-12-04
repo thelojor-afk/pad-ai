@@ -1,6 +1,8 @@
 package com.padseai.assistant
 
 import android.Manifest
+import android.content.Context
+import android.media.AudioManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -62,14 +64,25 @@ class MainActivity : ComponentActivity() {
                 VoiceCommandParser.Action.BACK,
                 VoiceCommandParser.Action.HOME,
                 VoiceCommandParser.Action.SCROLL_DOWN,
-                VoiceCommandParser.Action.SCROLL_UP ->
+                VoiceCommandParser.Action.SCROLL_UP,
+                VoiceCommandParser.Action.RECENTS,
+                VoiceCommandParser.Action.NOTIFICATIONS,
+                VoiceCommandParser.Action.QUICK_SETTINGS ->
                     sendBroadcast(Intent("com.padseai.assistant.EXECUTE").setPackage(packageName).putExtra("action", result.action.name))
+                VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
+                VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
+                VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
                 VoiceCommandParser.Action.OPEN_YOUTUBE -> openApp("com.google.android.youtube")
                 VoiceCommandParser.Action.OPEN_BROWSER -> openApp("com.android.chrome")
                 VoiceCommandParser.Action.OPEN_SETTINGS -> startActivity(Intent(Settings.ACTION_SETTINGS))
                 VoiceCommandParser.Action.UNKNOWN -> Unit
             }
         }, status)
+    }
+
+    private fun adjustVolume(direction: Int) {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
     }
 
     private fun openApp(packageName: String) {
