@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS, UNKNOWN
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS, UNKNOWN
     }
 
     data class Result(val action: Action, val message: String)
@@ -18,7 +18,6 @@ object VoiceCommandParser {
             .replace(Regex("""\s+"""), " ")
             .trim()
 
-        // Allow common polite lead-ins without making matching fuzzy.
         var changed: Boolean
         do {
             changed = false
@@ -30,10 +29,11 @@ object VoiceCommandParser {
                 }
             }
         } while (changed)
-
         text = text.removeSuffix(" dong").removeSuffix(" ya").trim()
 
         return when {
+            text in setOf("bacakan layar", "bacakan isi layar", "baca layar", "baca isi layar", "bacakan halaman") ->
+                Result(Action.READ_SCREEN, "Membacakan teks yang terlihat di layar.")
             text.matches(Regex("(buka|jalankan|putar) (youtube|video)")) ->
                 Result(Action.OPEN_YOUTUBE, "Membuka YouTube.")
             text.matches(Regex("(buka|jalankan) (browser|chrome|internet)")) ->
