@@ -4,4 +4,7 @@
     <string name="title_activity_main">Let It Chessify</string>
     <string name="package_name">com.letitchessify.offline</string>
     <string name="custom_url_scheme">com.letitchessify.offline</string>
+    <string name="app_name">Pad SE Chess AI</string>
+    <string name="title_activity_main">Pad SE Chess AI</string>
+    <string name="chess_accessibility_description">Mengirim ketukan yang diminta pengguna pada papan latihan catur lokal.</string>
 </resources>
