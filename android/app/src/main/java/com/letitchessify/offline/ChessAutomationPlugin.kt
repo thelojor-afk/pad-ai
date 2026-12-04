@@ -7,6 +7,7 @@ import android.os.Looper
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.JSObject
 import com.getcapacitor.annotation.CapacitorPlugin
 
 @CapacitorPlugin(name = "ChessAutomation")
@@ -25,12 +26,21 @@ class ChessAutomationPlugin : Plugin() {
 
     @PluginMethod
     fun accessibilityStatus(call: PluginCall) {
-        call.resolve(com.getcapacitor.JSObject().apply {
-            put("enabled", ChessTapAccessibilityService.isConnected())
-        })
+        call.resolve(JSObject().put("enabled", ChessTapAccessibilityService.isConnected()))
     }
 
-    /** Sends two explicit taps only after the user requests a move. */
+    @PluginMethod
+    fun setSuggestedMove(call: PluginCall) {
+        val uci = call.getString("uci")?.lowercase()
+        if (uci == null || !uci.matches(Regex("^[a-h][1-8][a-h][1-8][qrbn]?$"))) {
+            call.reject("Format langkah catur tidak valid")
+            return
+        }
+        context.getSharedPreferences("chess_automation", 0).edit().putString("suggested_uci", uci).apply()
+        call.resolve(JSObject().put("saved", true).put("uci", uci))
+    }
+
+    /** Explicit two-tap command. Coordinates are absolute screen pixels. */
     @PluginMethod
     fun tapMove(call: PluginCall) {
         val fromX = call.getDouble("fromX")?.toFloat()
@@ -50,7 +60,7 @@ class ChessAutomationPlugin : Plugin() {
             if (first) Thread.sleep(180)
             val second = first && ChessTapAccessibilityService.tapAt(toX, toY)
             Handler(Looper.getMainLooper()).post {
-                if (second) call.resolve(com.getcapacitor.JSObject().put("success", true))
+                if (second) call.resolve(JSObject().put("success", true))
                 else call.reject("Ketukan gagal atau dibatalkan")
             }
         }.start()
