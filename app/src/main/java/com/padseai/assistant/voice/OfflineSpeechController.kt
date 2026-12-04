@@ -126,25 +126,26 @@ class OfflineSpeechController(private val context: Context) {
     private fun getRecognizer(): OfflineRecognizer {
         recognizer?.let { return it }
         val directory = File(installer.modelDirectoryPath())
-        val whisper = OfflineWhisperModelConfig.builder()
-            .setEncoder(File(directory, "tiny-id-encoder.onnx").absolutePath)
-            .setDecoder(File(directory, "tiny-id-decoder.onnx").absolutePath)
-            .setLanguage("id")
-            .setTask("transcribe")
-            .build()
-        val model = OfflineModelConfig.builder()
-            .setWhisper(whisper)
-            .setTokens(File(directory, "tiny-id-tokens.txt").absolutePath)
-            .setNumThreads(2)
-            .setDebug(false)
-            .setProvider("cpu")
-            .build()
-        val config = OfflineRecognizerConfig.builder()
-            .setFeatureConfig(FeatureConfig.builder().setSampleRate(16_000).setFeatureDim(80).build())
-            .setOfflineModelConfig(model)
-            .setDecodingMethod("greedy_search")
-            .build()
-        return OfflineRecognizer(config).also { recognizer = it }
+        val whisper = OfflineWhisperModelConfig(
+            encoder = File(directory, "tiny-id-encoder.onnx").absolutePath,
+            decoder = File(directory, "tiny-id-decoder.onnx").absolutePath,
+            language = "id",
+            task = "transcribe"
+        )
+        val model = OfflineModelConfig(
+            whisper = whisper,
+            tokens = File(directory, "tiny-id-tokens.txt").absolutePath,
+            numThreads = 2,
+            debug = false,
+            provider = "cpu",
+            modelType = "whisper"
+        )
+        val config = OfflineRecognizerConfig(
+            featConfig = FeatureConfig(sampleRate = 16_000, featureDim = 80),
+            modelConfig = model,
+            decodingMethod = "greedy_search"
+        )
+        return OfflineRecognizer(config = config).also { recognizer = it }
     }
 
     fun stop() {
