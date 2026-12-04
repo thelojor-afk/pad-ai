@@ -1,0 +1,57 @@
+name: Termux Remote Controller
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  execute-safe-command:
+    if: github.event.issue.number == 1 && github.event.issue.pull_request == null && github.event.comment.user.login == 'thelojor-afk'
+    runs-on: [self-hosted, Linux, ARM64]
+    timeout-minutes: 2
+    steps:
+      - name: Validate and run allowlisted read-only command
+        id: run
+        shell: bash
+        env:
+          REQUEST: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+          case "$REQUEST" in
+            "/termux status")
+              RESULT="$(printf 'USER: '; id -un; printf 'HOST: '; hostname; printf '\nUPTIME:\n'; uptime; printf '\nDISK:\n'; df -h "$HOME" | tail -n 1)"
+              ;;
+            "/termux pwd")
+              RESULT="$(printf 'HOME=%s\nWORKDIR=%s\n' "$HOME" "$PWD")"
+              ;;
+            "/termux list-home")
+              RESULT="$(ls -la "$HOME")"
+              ;;
+            *)
+              echo "Command rejected: not in the exact read-only allowlist."
+              exit 1
+              ;;
+          esac
+          {
+            echo 'result<<TERMUX_RESULT'
+            printf '%s\n' "$RESULT"
+            echo 'TERMUX_RESULT'
+          } >> "$GITHUB_OUTPUT"
+      - name: Return result to the issue
+        if: success()
+        uses: actions/github-script@v7
+        env:
+          RESULT: ${{ steps.run.outputs.result }}
+        with:
+          script: |
+            const result = process.env.RESULT || '(empty result)';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '### Termux result\n\n```text\n' + result.slice(0, 12000) + '\n```'
+            });
