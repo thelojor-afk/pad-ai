@@ -7,10 +7,15 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Path
 import android.os.Build
+import android.speech.tts.TextToSpeech
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import java.util.Locale
 
 class PadAccessibilityService : AccessibilityService() {
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.getStringExtra("action")) {
@@ -21,6 +26,18 @@ class PadAccessibilityService : AccessibilityService() {
                 "QUICK_SETTINGS" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
                 "SCROLL_DOWN" -> scrollWindow(true)
                 "SCROLL_UP" -> scrollWindow(false)
+                "READ_SCREEN" -> readVisibleScreen()
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        tts = TextToSpeech(this) { result ->
+            if (result == TextToSpeech.SUCCESS) {
+                val languageResult = tts?.setLanguage(Locale("id", "ID"))
+                ttsReady = languageResult != TextToSpeech.LANG_MISSING_DATA &&
+                    languageResult != TextToSpeech.LANG_NOT_SUPPORTED
             }
         }
     }
@@ -33,6 +50,45 @@ class PadAccessibilityService : AccessibilityService() {
             @Suppress("DEPRECATION")
             registerReceiver(receiver, filter)
         }
+    }
+
+    private fun readVisibleScreen() {
+        val root = rootInActiveWindow
+        if (root == null) {
+            speakStatus("Tidak dapat membaca tampilan aplikasi saat ini.")
+            return
+        }
+        val collected = LinkedHashSet<String>()
+        collectVisibleText(root, collected)
+        val text = collected.joinToString(". ").take(3500)
+        if (text.isBlank()) {
+            speakStatus("Tidak ditemukan teks yang bisa dibacakan pada layar ini.")
+            return
+        }
+        if (!ttsReady) {
+            speakStatus("Suara Bahasa Indonesia belum tersedia. Pasang atau aktifkan suara Indonesia di pengaturan teks ke ucapan Android.")
+            return
+        }
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_screen_read")
+    }
+
+    private fun collectVisibleText(node: AccessibilityNodeInfo, output: MutableSet<String>) {
+        if (node.isVisibleToUser) {
+            val value = node.text?.toString()?.trim().orEmpty()
+            if (value.isNotEmpty() && value.length <= 500) output.add(value)
+            val description = node.contentDescription?.toString()?.trim().orEmpty()
+            if (description.isNotEmpty() && description.length <= 500) output.add(description)
+        }
+        for (index in 0 until node.childCount) {
+            val child = node.getChild(index) ?: continue
+            collectVisibleText(child, output)
+            child.recycle()
+            if (output.sumOf { it.length } >= 3500) return
+        }
+    }
+
+    private fun speakStatus(message: String) {
+        if (ttsReady) tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_status")
     }
 
     private fun scrollWindow(forward: Boolean) {
@@ -68,9 +124,11 @@ class PadAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
-    override fun onInterrupt() {}
+    override fun onInterrupt() { tts?.stop() }
     override fun onDestroy() {
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
+        tts?.stop()
+        tts?.shutdown()
         super.onDestroy()
     }
 }
