@@ -145,7 +145,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
                 val top = yInput.text.toString().toFloatOrNull()
                 val size = sizeInput.text.toString().toFloatOrNull()
                 if (uci == null || left == null || top == null || size == null || size !in 160f..3000f || left < 0 || top < 0) {
-                    Toast.makeText(this@ChessTapAccessibilityService, "Isi koordinat dan kirim langkah dari analisis terlebih dahulu", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@ChessTapAccessibilityService, "Isi koordinat dan kirim langkah dari analisis terlebih dahulu", Toast.LENGTH_LONG).showAsAccessibilityOverlay()
                     return@setOnClickListener
                 }
                 val points = movePoints(uci, left, top, size, orientationWhite)
@@ -160,10 +160,10 @@ class ChessTapAccessibilityService : AccessibilityService() {
                             val second = first && tap(points[2], points[3])
                             Handler(Looper.getMainLooper()).post {
                                 Toast.makeText(this@ChessTapAccessibilityService,
-                                    if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
+                                    if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).showAsAccessibilityOverlay()
                             }
                         }.start()
-                    }.show()
+                    }.showAsAccessibilityOverlay()
             }
         }
         val auto = Button(this).apply {
@@ -180,7 +180,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
                         stopActiveAutomation = { controller.stopAutomation() }
                         controller.detectAndPlay(orientationWhite, turnWhite)
                     }
-                    .show()
+                    .showAsAccessibilityOverlay()
             }
         }
         val repeatAuto = Button(this).apply {
@@ -197,7 +197,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
                         stopActiveAutomation = { controller.stopAutomation() }
                         controller.start(orientationWhite, turnWhite, 30)
                     }
-                    .show()
+                    .showAsAccessibilityOverlay()
             }
         }
         val open = Button(this).apply {
@@ -214,7 +214,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
             setOnClickListener {
                 stopActiveAutomation?.invoke()
                 stopActiveAutomation = null
-                Toast.makeText(this@ChessTapAccessibilityService, "Perintah berhenti dikirim", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ChessTapAccessibilityService, "Perintah berhenti dikirim", Toast.LENGTH_SHORT).showAsAccessibilityOverlay()
                 hidePanel()
             }
         }
@@ -258,6 +258,14 @@ class ChessTapAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             callback(null, "Screenshot tidak tersedia: ${e.message}")
         }
+    }
+
+    /** Show confirmation dialogs using the accessibility overlay window token. */
+    private fun AlertDialog.Builder.showAsAccessibilityOverlay(): AlertDialog {
+        val dialog = create()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+        dialog.show()
+        return dialog
     }
 
     private fun numberField(hintText: String, initial: String) = EditText(this).apply {
