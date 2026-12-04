@@ -81,7 +81,8 @@ class MainActivity : ComponentActivity() {
                 VoiceCommandParser.Action.SCROLL_UP,
                 VoiceCommandParser.Action.RECENTS,
                 VoiceCommandParser.Action.NOTIFICATIONS,
-                VoiceCommandParser.Action.QUICK_SETTINGS -> {
+                VoiceCommandParser.Action.QUICK_SETTINGS,
+                VoiceCommandParser.Action.READ_SCREEN -> {
                     if (!isPadAccessibilityEnabled()) {
                         status("Perintah dikenali, tetapi Kontrol Layar belum aktif. Aktifkan Pad AI di Pengaturan Aksesibilitas.")
                     } else {
@@ -241,7 +242,7 @@ private fun PadAiScreen(
                             listOf(
                                 "Buka YouTube", "Buka pengaturan", "Kembali", "Ke layar utama",
                                 "Tampilkan aplikasi terakhir", "Buka notifikasi", "Buka pengaturan cepat",
-                                "Gulir ke bawah", "Besarkan volume", "Senyapkan", "Bunyikan"
+                                "Gulir ke bawah", "Bacakan layar", "Besarkan volume", "Senyapkan", "Bunyikan"
                             ).forEach { phrase ->
                                 Surface(color = Panel, shape = RoundedCornerShape(13.dp), modifier = Modifier.fillMaxWidth()) {
                                     Text("“$phrase”", Modifier.padding(horizontal = 14.dp, vertical = 12.dp), color = Color.White, fontSize = 14.sp)
