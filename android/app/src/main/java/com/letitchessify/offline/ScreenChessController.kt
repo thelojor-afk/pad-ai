@@ -14,7 +14,7 @@ class ScreenChessController(private val service: ChessTapAccessibilityService) {
     private val models by lazy { ModelRunner(service) }
     private val engine by lazy { StockfishEngine(service) }
 
-    fun detectAndPlay(whiteAtBottom: Boolean) {
+    fun detectAndPlay(whiteAtBottom: Boolean, whiteToMove: Boolean) {
         ChessTapAccessibilityService.captureScreen { screenshot, error ->
             if (screenshot == null) {
                 notify(error ?: "Gagal mengambil screenshot layar")
@@ -42,7 +42,7 @@ class ScreenChessController(private val service: ChessTapAccessibilityService) {
                     }
 
                     val placement = if (whiteAtBottom) classified.fen.substringBefore(' ') else rotatePlacement(classified.fen.substringBefore(' '))
-                    val turn = if (whiteAtBottom) "w" else "b"
+                    val turn = if (whiteToMove) "w" else "b"
                     val fen = "$placement $turn - - 0 1"
                     val analysis = engine.analyze(fen, 1)
                     val uci = analysis.bestMoves.firstOrNull()?.uci
