@@ -1,84 +1,158 @@
 package com.padseai.assistant.voice
 
 import android.content.Context
-import android.content.Intent
-import android.os.Build
-import android.os.Bundle
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import com.k2fsa.sherpa.onnx.FeatureConfig
+import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.sqrt
 
+/**
+ * Fully on-device Indonesian Whisper ASR.
+ * The model must first be installed by IndonesianModelInstaller.
+ */
 class OfflineSpeechController(private val context: Context) {
-    private var recognizer: SpeechRecognizer? = null
+    private val installer = IndonesianModelInstaller(context)
+    private val executor = Executors.newSingleThreadExecutor()
+    private val recording = AtomicBoolean(false)
+    @Volatile private var audioRecord: AudioRecord? = null
+    @Volatile private var recognizer: OfflineRecognizer? = null
 
-    fun isOfflineEngineAvailable(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    fun isOfflineEngineAvailable(): Boolean = installer.isInstalled()
 
     fun listen(onText: (String) -> Unit, onStatus: (String) -> Unit) {
         if (!isOfflineEngineAvailable()) {
-            onStatus("Mesin pengenalan suara offline bawaan tidak tersedia. Tidak ada koneksi internet yang digunakan.")
+            onStatus("Model suara Indonesia belum dipasang. Buka Pengaturan lalu unduh model terlebih dahulu.")
+            return
+        }
+        if (!recording.compareAndSet(false, true)) {
+            onStatus("Mikrofon sedang digunakan.")
             return
         }
 
-        try {
-            stop()
-            recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context).apply {
-                setRecognitionListener(object : RecognitionListener {
-                    override fun onReadyForSpeech(params: Bundle?) { onStatus("Mendengarkan...") }
-                    override fun onBeginningOfSpeech() { onStatus("Suara terdeteksi...") }
-                    override fun onRmsChanged(rmsdB: Float) {}
-                    override fun onBufferReceived(buffer: ByteArray?) {}
-                    override fun onEndOfSpeech() { onStatus("Memproses suara...") }
-                    override fun onError(error: Int) {
-                        onStatus(errorMessage(error))
-                        stop()
-                    }
-                    override fun onResults(results: Bundle?) {
-                        val phrase = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                        if (phrase.isNullOrBlank()) onStatus("Belum ada ucapan yang dikenali.")
-                        else onText(phrase)
-                        stop()
-                    }
-                    override fun onPartialResults(partialResults: Bundle?) {}
-                    override fun onEvent(eventType: Int, params: Bundle?) {}
-                })
+        executor.execute {
+            var recorder: AudioRecord? = null
+            try {
+                onStatus("Menyiapkan mesin suara lokal...")
+                val localRecognizer = getRecognizer()
+                val sampleRate = 16_000
+                val minBuffer = AudioRecord.getMinBufferSize(
+                    sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
+                )
+                check(minBuffer > 0) { "Konfigurasi audio mikrofon tidak didukung." }
+                val bufferSize = maxOf(minBuffer, sampleRate * 2 / 2)
+                recorder = AudioRecord(
+                    MediaRecorder.AudioSource.MIC,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    bufferSize
+                )
+                check(recorder.state == AudioRecord.STATE_INITIALIZED) { "Mikrofon gagal diinisialisasi." }
+                audioRecord = recorder
+                val samples = ArrayList<Float>(sampleRate * 8)
+                val buffer = ShortArray(1024)
+                var speechStarted = false
+                var silenceMs = 0L
+                var totalMs = 0L
+                onStatus("Mendengarkan secara offline...")
+                recorder.startRecording()
 
-                val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
-                    putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                while (recording.get() && totalMs < MAX_RECORDING_MS) {
+                    val count = recorder.read(buffer, 0, buffer.size)
+                    if (count <= 0) continue
+                    var energy = 0.0
+                    for (i in 0 until count) energy += buffer[i].toDouble() * buffer[i].toDouble()
+                    val rms = sqrt(energy / count)
+                    if (rms >= SPEECH_RMS_THRESHOLD) {
+                        speechStarted = true
+                        silenceMs = 0L
+                    } else if (speechStarted) {
+                        silenceMs += count * 1000L / sampleRate
+                    }
+                    for (i in 0 until count) samples.add(buffer[i] / 32768.0f)
+                    totalMs += count * 1000L / sampleRate
+                    if (speechStarted && silenceMs >= END_SILENCE_MS) break
                 }
-                startListening(request)
+
+                if (!recording.get()) {
+                    onStatus("Mendengarkan dihentikan.")
+                } else if (!speechStarted || samples.size < sampleRate / 3) {
+                    onStatus("Belum terdengar ucapan. Coba bicara lebih dekat ke mikrofon.")
+                } else {
+                    onStatus("Memproses suara di perangkat...")
+                    val pcm = FloatArray(samples.size) { samples[it] }
+                    val stream = localRecognizer.createStream()
+                    try {
+                        stream.acceptWaveform(pcm, sampleRate)
+                        localRecognizer.decode(stream)
+                        val phrase = localRecognizer.getResult(stream).text.trim()
+                        if (phrase.isBlank()) onStatus("Ucapan belum dikenali. Coba ulangi lebih jelas.")
+                        else onText(phrase)
+                    } finally {
+                        stream.release()
+                    }
+                }
+            } catch (_: SecurityException) {
+                onStatus("Izin mikrofon belum diberikan.")
+            } catch (error: Exception) {
+                onStatus("Mesin suara offline gagal: ${error.message ?: "kesalahan tidak diketahui"}")
+            } finally {
+                try { recorder?.stop() } catch (_: Exception) {}
+                recorder?.release()
+                audioRecord = null
+                recording.set(false)
             }
-        } catch (_: SecurityException) {
-            onStatus("Izin mikrofon belum diberikan.")
-            stop()
-        } catch (_: Exception) {
-            onStatus("Mesin suara offline gagal dimulai. Periksa dukungan bahasa offline perangkat.")
-            stop()
         }
     }
 
+    private fun getRecognizer(): OfflineRecognizer {
+        recognizer?.let { return it }
+        val directory = File(installer.modelDirectoryPath())
+        val whisper = OfflineWhisperModelConfig.builder()
+            .setEncoder(File(directory, "tiny-id-encoder.onnx").absolutePath)
+            .setDecoder(File(directory, "tiny-id-decoder.onnx").absolutePath)
+            .setLanguage("id")
+            .setTask("transcribe")
+            .build()
+        val model = OfflineModelConfig.builder()
+            .setWhisper(whisper)
+            .setTokens(File(directory, "tiny-id-tokens.txt").absolutePath)
+            .setNumThreads(2)
+            .setDebug(false)
+            .setProvider("cpu")
+            .build()
+        val config = OfflineRecognizerConfig.builder()
+            .setFeatureConfig(FeatureConfig.builder().setSampleRate(16_000).setFeatureDim(80).build())
+            .setOfflineModelConfig(model)
+            .setDecodingMethod("greedy_search")
+            .build()
+        return OfflineRecognizer(config).also { recognizer = it }
+    }
+
     fun stop() {
-        try { recognizer?.cancel() } catch (_: Exception) {}
-        try { recognizer?.destroy() } catch (_: Exception) {}
+        recording.set(false)
+        try { audioRecord?.stop() } catch (_: Exception) {}
+    }
+
+    fun destroy() {
+        stop()
+        executor.shutdownNow()
+        try { recognizer?.release() } catch (_: Exception) {}
         recognizer = null
+        installer.close()
     }
 
-    private fun errorMessage(error: Int): String = when (error) {
-        SpeechRecognizer.ERROR_AUDIO -> "Terjadi masalah pada audio mikrofon."
-        SpeechRecognizer.ERROR_CLIENT -> "Pengenalan suara dihentikan."
-        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Izin mikrofon belum diberikan."
-        SpeechRecognizer.ERROR_NETWORK,
-        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Layanan pengenal meminta jaringan. Pad AI tidak beralih ke mode online."
-        SpeechRecognizer.ERROR_NO_MATCH -> "Ucapan belum dikenali. Coba bicara lebih jelas."
-        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Mesin suara sedang sibuk. Coba lagi sebentar."
-        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Tidak ada suara yang terdeteksi."
-        else -> "Pengenalan suara gagal (kode $error)."
+    companion object {
+        private const val SPEECH_RMS_THRESHOLD = 550.0
+        private const val END_SILENCE_MS = 900L
+        private const val MAX_RECORDING_MS = 12_000L
     }
-
-    fun destroy() = stop()
 }
