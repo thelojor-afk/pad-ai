@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Pad AI</string>
+    <string name="accessibility_description">Mengizinkan Pad AI menjalankan perintah navigasi yang kamu ucapkan.</string>
+</resources>
