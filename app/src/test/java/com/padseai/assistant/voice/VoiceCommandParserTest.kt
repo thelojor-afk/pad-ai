@@ -6,21 +6,28 @@ import org.junit.Test
 class VoiceCommandParserTest {
     @Test fun recognizesNaturalIndonesianCommands() {
         assertEquals(VoiceCommandParser.Action.OPEN_YOUTUBE, VoiceCommandParser.parse("Tolong buka YouTube").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_BROWSER, VoiceCommandParser.parse("Buka Chrome").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_SETTINGS, VoiceCommandParser.parse("Buka setelan").action)
         assertEquals(VoiceCommandParser.Action.BACK, VoiceCommandParser.parse("Kembali").action)
         assertEquals(VoiceCommandParser.Action.HOME, VoiceCommandParser.parse("Ke layar utama").action)
         assertEquals(VoiceCommandParser.Action.SCROLL_DOWN, VoiceCommandParser.parse("Gulir ke bawah").action)
-        assertEquals(VoiceCommandParser.Action.SCROLL_UP, VoiceCommandParser.parse("Scroll atas").action)
+        assertEquals(VoiceCommandParser.Action.SCROLL_UP, VoiceCommandParser.parse("Scroll ke atas").action)
     }
 
     @Test fun recognizesDeviceControls() {
         assertEquals(VoiceCommandParser.Action.VOLUME_UP, VoiceCommandParser.parse("Besarkan volume").action)
+        assertEquals(VoiceCommandParser.Action.VOLUME_UP, VoiceCommandParser.parse("Tolong naikkan volume").action)
         assertEquals(VoiceCommandParser.Action.VOLUME_DOWN, VoiceCommandParser.parse("Kecilkan volume").action)
         assertEquals(VoiceCommandParser.Action.MUTE, VoiceCommandParser.parse("Senyapkan").action)
+        assertEquals(VoiceCommandParser.Action.UNMUTE, VoiceCommandParser.parse("Bunyikan").action)
         assertEquals(VoiceCommandParser.Action.NOTIFICATIONS, VoiceCommandParser.parse("Buka notifikasi").action)
         assertEquals(VoiceCommandParser.Action.QUICK_SETTINGS, VoiceCommandParser.parse("Buka pengaturan cepat").action)
+        assertEquals(VoiceCommandParser.Action.RECENTS, VoiceCommandParser.parse("Tampilkan aplikasi terakhir").action)
     }
 
-    @Test fun unknownTextDoesNotTriggerAnAction() {
+    @Test fun rejectsAmbiguousOrNegatedCommands() {
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan buka youtube").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("ceritakan sesuatu").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("naik").action)
     }
 }
