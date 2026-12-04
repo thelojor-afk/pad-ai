@@ -5,6 +5,7 @@ import { RotateCcw, RefreshCw, ArrowLeft, Undo2, Redo2, FlipVertical, Download, 
 import { Capacitor } from '@capacitor/core'
 import ScoreBar from './ScoreBar'
 import { analyzeStream, savePgnToDownloads } from '../api/chessNative'
+import { setChessSuggestedMove } from '../api/chessAutomation'
 import { useSquareFit } from '../hooks/useSquareFit'
 
 // Arrow colors: green=best, blue=second, yellow=third
@@ -73,6 +74,7 @@ export default function AnalysisStep({ fen: initialFen, turn, initialHistory, on
   const [showFenDisplay, setShowFenDisplay] = useState(false)
   const [fenCopied, setFenCopied] = useState(false)
   const [pgnSaved, setPgnSaved] = useState(false)
+  const [moveSent, setMoveSent] = useState(false)
 
   // Position/move history is modeled as a single timeline with a cursor:
   //   positionHistory[0]      = starting position (FEN)
@@ -523,6 +525,30 @@ export default function AnalysisStep({ fen: initialFen, turn, initialHistory, on
               </button>
             )
           })}
+        </div>
+      )}
+
+      {mode === MODE_SUGGEST && evalData?.best_moves?.[0]?.uci && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#6B9E6B]/40 bg-[#242424] px-3 py-2">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#F5F0E8]">Kontrol Auto Tap</p>
+            <p className="text-[10px] text-[#8A8A8A]">Kirim langkah terbaik ke bubble, lalu atur area papan di layar.</p>
+          </div>
+          <button
+            onClick={async () => {
+              try {
+                await setChessSuggestedMove(evalData.best_moves[0].uci)
+                setMoveSent(true)
+                setTimeout(() => setMoveSent(false), 2500)
+              } catch (e) {
+                console.error('Could not send suggested move:', e)
+                setMoveSent(false)
+              }
+            }}
+            className="shrink-0 rounded-lg bg-[#6B9E6B] px-3 py-2 text-xs font-semibold text-white"
+          >
+            {moveSent ? 'Terkirim ✓' : 'Kirim ke bubble'}
+          </button>
         </div>
       )}
 
