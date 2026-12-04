@@ -2,7 +2,6 @@ package com.letitchessify.offline
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
-import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Path
 import android.graphics.Bitmap
@@ -149,55 +148,41 @@ class ChessTapAccessibilityService : AccessibilityService() {
                     return@setOnClickListener
                 }
                 val points = movePoints(uci, left, top, size, orientationWhite)
-                AlertDialog.Builder(this@ChessTapAccessibilityService)
-                    .setTitle("Konfirmasi langkah")
-                    .setMessage("Langkah $uci akan mengetuk dua kotak pada area papan yang kamu atur. Gunakan hanya pada papan latihan lokal atau aplikasi yang mengizinkan otomatisasi.")
-                    .setNegativeButton("BATAL", null)
-                    .setPositiveButton("KONFIRMASI & TAP") { _, _ ->
-                        Thread {
-                            val first = tap(points[0], points[1])
-                            if (first) Thread.sleep(180)
-                            val second = first && tap(points[2], points[3])
-                            Handler(Looper.getMainLooper()).post {
-                                Toast.makeText(this@ChessTapAccessibilityService,
-                                    if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
-                            }
-                        }.start()
-                    }.showAsAccessibilityOverlay()
+                // Tapping this explicit action button is the user's confirmation.
+                Toast.makeText(this@ChessTapAccessibilityService, "Mengirim langkah $uci pada papan latihan...", Toast.LENGTH_SHORT).show()
+                Thread {
+                    val first = tap(points[0], points[1])
+                    if (first) Thread.sleep(180)
+                    val second = first && tap(points[2], points[3])
+                    Handler(Looper.getMainLooper()).post {
+                        Toast.makeText(this@ChessTapAccessibilityService,
+                            if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
+                    }
+                }.start()
             }
         }
         val auto = Button(this).apply {
             text = "DETEKSI + JALANKAN OTOMATIS"
             setOnClickListener {
-                val side = if (turnWhite) "Putih" else "Hitam"
-                val bottom = if (orientationWhite) "Putih" else "Hitam"
-                AlertDialog.Builder(this@ChessTapAccessibilityService)
-                    .setTitle("Deteksi dan jalankan")
-                    .setMessage("Orientasi: $bottom di bawah. Giliran: $side. Aplikasi akan membaca layar, mengenali papan, memeriksa posisi, menganalisis Stockfish, lalu mengetuk satu langkah. Pastikan pilihan benar. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
-                    .setNegativeButton("BATAL", null)
-                    .setPositiveButton("MULAI") { _, _ ->
-                        val controller = ScreenChessController(this@ChessTapAccessibilityService)
-                        stopActiveAutomation = { controller.stopAutomation() }
-                        controller.detectAndPlay(orientationWhite, turnWhite)
-                    }
-                    .showAsAccessibilityOverlay()
+                // Pressing this button explicitly confirms one-shot automation.
+                val controller = ScreenChessController(this@ChessTapAccessibilityService)
+                stopActiveAutomation = { controller.stopAutomation() }
+                Toast.makeText(this@ChessTapAccessibilityService,
+                    "Mulai deteksi. Hanya gunakan pada papan latihan yang mengizinkan otomasi.",
+                    Toast.LENGTH_LONG).show()
+                controller.detectAndPlay(orientationWhite, turnWhite)
             }
         }
         val repeatAuto = Button(this).apply {
             text = "MAIN OTOMATIS BERULANG"
             setOnClickListener {
-                val side = if (turnWhite) "Putih" else "Hitam"
-                val bottom = if (orientationWhite) "Putih" else "Hitam"
-                AlertDialog.Builder(this@ChessTapAccessibilityService)
-                    .setTitle("Mode otomatis berulang")
-                    .setMessage("Orientasi: $bottom di bawah. Sisi yang dimainkan: $side. Mulai hanya saat giliran sisi ini. Aplikasi akan menjalankan maksimal 30 langkah, menunggu langkah lawan, dan berhenti jika papan tidak terbaca yakin atau tidak berubah. Gunakan hanya pada papan latihan lokal atau aplikasi yang secara jelas mengizinkan otomatisasi.")
-                    .setNegativeButton("BATAL", null)
-                    .setPositiveButton("MULAI") { _, _ ->
-                        val controller = ContinuousScreenChessController(this@ChessTapAccessibilityService)
-                        stopActiveAutomation = { controller.stopAutomation() }
-                        controller.start(orientationWhite, turnWhite, 30)
-                    }
-                    .showAsAccessibilityOverlay()
+                // Pressing this button explicitly confirms repeated automation.
+                val controller = ContinuousScreenChessController(this@ChessTapAccessibilityService)
+                stopActiveAutomation = { controller.stopAutomation() }
+                Toast.makeText(this@ChessTapAccessibilityService,
+                    "Mode berulang dimulai (maksimal 30 langkah). Gunakan hanya pada papan latihan yang mengizinkan otomasi.",
+                    Toast.LENGTH_LONG).show()
+                controller.start(orientationWhite, turnWhite, 30)
             }
         }
         val open = Button(this).apply {
@@ -258,14 +243,6 @@ class ChessTapAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             callback(null, "Screenshot tidak tersedia: ${e.message}")
         }
-    }
-
-    /** Show confirmation dialogs using the accessibility overlay window token. */
-    private fun AlertDialog.Builder.showAsAccessibilityOverlay(): AlertDialog {
-        val dialog = create()
-        dialog.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
-        dialog.show()
-        return dialog
     }
 
     private fun numberField(hintText: String, initial: String) = EditText(this).apply {
