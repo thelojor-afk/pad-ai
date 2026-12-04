@@ -7,6 +7,8 @@ import android.content.Intent
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
@@ -140,7 +142,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
                             val first = tap(points.first, points.second)
                             if (first) Thread.sleep(180)
                             val second = first && tap(points.third, points.fourth)
-                            runOnUiThread {
+                            Handler(Looper.getMainLooper()).post {
                                 Toast.makeText(this@ChessTapAccessibilityService,
                                     if (second) "Langkah $uci dikirim" else "Ketukan gagal", Toast.LENGTH_SHORT).show()
                             }
