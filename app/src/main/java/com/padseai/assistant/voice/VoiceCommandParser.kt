@@ -19,12 +19,12 @@ object VoiceCommandParser {
         return when {
             text.contains("youtube") || text == "buka video" -> Result(Action.OPEN_YOUTUBE, "Membuka YouTube.")
             text.contains("browser") || text.contains("internet") || text == "buka chrome" -> Result(Action.OPEN_BROWSER, "Membuka browser.")
+            text.contains("pengaturan cepat") || text.contains("quick settings") -> Result(Action.QUICK_SETTINGS, "Membuka pengaturan cepat.")
             text.contains("pengaturan") || text.contains("setting") -> Result(Action.OPEN_SETTINGS, "Membuka pengaturan.")
             text.contains("volume") && (text.contains("naik") || text.contains("besar") || text.contains("keras")) -> Result(Action.VOLUME_UP, "Menaikkan volume.")
             text.contains("volume") && (text.contains("turun") || text.contains("kecil") || text.contains("pelan")) -> Result(Action.VOLUME_DOWN, "Menurunkan volume.")
             text.contains("diamkan") || text.contains("senyap") || text == "mute" -> Result(Action.MUTE, "Mengaktifkan senyap.")
             text.contains("notifikasi") || text == "buka pemberitahuan" -> Result(Action.NOTIFICATIONS, "Membuka panel notifikasi.")
-            text.contains("pengaturan cepat") || text.contains("quick settings") -> Result(Action.QUICK_SETTINGS, "Membuka pengaturan cepat.")
             text.contains("aplikasi terakhir") || text.contains("aplikasi recent") || text == "recent" -> Result(Action.RECENTS, "Menampilkan aplikasi terbaru.")
             text == "kembali" || text == "mundur" || text == "balik" -> Result(Action.BACK, "Kembali satu langkah.")
             text.contains("layar utama") || text == "beranda" || text == "ke home" -> Result(Action.HOME, "Kembali ke layar utama.")
