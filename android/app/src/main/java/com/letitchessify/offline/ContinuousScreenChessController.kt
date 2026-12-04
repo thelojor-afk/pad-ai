@@ -123,12 +123,13 @@ class ContinuousScreenChessController(private val service: ChessTapAccessibility
         try {
             val originalWidth = screenshot.width.toFloat()
             val originalHeight = screenshot.height.toFloat()
-            scaled = models.downscaleBitmapIfNeeded(screenshot)
-            val detected = models.detectCornersDigital(scaled)
+            val processed = models.downscaleBitmapIfNeeded(screenshot)
+            scaled = processed
+            val detected = models.detectCornersDigital(processed)
             if (!detected.success || detected.grid == null) {
                 throw IllegalStateException(detected.message)
             }
-            val classified = models.classifyBoardDigital(scaled, detected.grid)
+            val classified = models.classifyBoardDigital(processed, detected.grid)
             if (classified.lowConfidenceSquares.isNotEmpty()) {
                 throw IllegalStateException("Ada ${classified.lowConfidenceSquares.size} kotak yang tidak dikenali dengan yakin")
             }
@@ -142,8 +143,8 @@ class ContinuousScreenChessController(private val service: ChessTapAccessibility
                 grid = detected.grid,
                 originalWidth = originalWidth,
                 originalHeight = originalHeight,
-                imageWidth = scaled.width.toFloat(),
-                imageHeight = scaled.height.toFloat()
+                imageWidth = processed.width.toFloat(),
+                imageHeight = processed.height.toFloat()
             )
         } finally {
             if (scaled != null && scaled !== screenshot && !scaled.isRecycled) scaled.recycle()
