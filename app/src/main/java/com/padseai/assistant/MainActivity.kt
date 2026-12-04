@@ -178,11 +178,11 @@ private fun PadAiScreen(
                                 Text("Asisten perangkatmu", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                                 Text("Kontrol tablet dengan suara", color = Muted, fontSize = 13.sp)
                             }
-                            Surface(color = Color(0xFF173D3A), shape = RoundedCornerShape(50)) {
+                            Surface(color = if (modelReady) Color(0xFF173D3A) else Color(0xFF49351F), shape = RoundedCornerShape(50)) {
                                 Row(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.WifiOff, null, tint = Mint, modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Default.WifiOff, null, tint = if (modelReady) Mint else Warning, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("OFFLINE", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(if (modelReady) "SIAP OFFLINE" else "SETUP MODEL", color = if (modelReady) Mint else Warning, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
