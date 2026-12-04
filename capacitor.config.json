@@ -1,8 +1,6 @@
 {
   "appId": "com.letitchessify.offline",
-  "appName": "Let It Chessify",
+  "appName": "Pad SE Chess AI",
   "webDir": "dist",
-  "android": {
-    "allowMixedContent": false
-  }
+  "android": { "allowMixedContent": false }
 }
