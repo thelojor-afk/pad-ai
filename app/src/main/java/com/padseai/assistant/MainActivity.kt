@@ -81,30 +81,32 @@ class MainActivity : ComponentActivity() {
 
         speech.listen({ phrase ->
             val result = VoiceCommandParser.parse(phrase)
-            runOnUiThread { status("Kamu: $phrase\n${result.message}") }
-            when (result.action) {
-                VoiceCommandParser.Action.BACK,
-                VoiceCommandParser.Action.HOME,
-                VoiceCommandParser.Action.SCROLL_DOWN,
-                VoiceCommandParser.Action.SCROLL_UP,
-                VoiceCommandParser.Action.RECENTS,
-                VoiceCommandParser.Action.NOTIFICATIONS,
-                VoiceCommandParser.Action.QUICK_SETTINGS,
-                VoiceCommandParser.Action.READ_SCREEN -> {
-                    if (!isPadAccessibilityEnabled()) {
-                        status("Perintah dikenali, tetapi Kontrol Layar belum aktif. Aktifkan Pad AI di Pengaturan Aksesibilitas.")
-                    } else {
-                        sendBroadcast(Intent("com.padseai.assistant.EXECUTE").setPackage(packageName).putExtra("action", result.action.name))
+            runOnUiThread {
+                status("Kamu: $phrase\n${result.message}")
+                when (result.action) {
+                    VoiceCommandParser.Action.BACK,
+                    VoiceCommandParser.Action.HOME,
+                    VoiceCommandParser.Action.SCROLL_DOWN,
+                    VoiceCommandParser.Action.SCROLL_UP,
+                    VoiceCommandParser.Action.RECENTS,
+                    VoiceCommandParser.Action.NOTIFICATIONS,
+                    VoiceCommandParser.Action.QUICK_SETTINGS,
+                    VoiceCommandParser.Action.READ_SCREEN -> {
+                        if (!isPadAccessibilityEnabled()) {
+                            status("Perintah dikenali, tetapi Kontrol Layar belum aktif. Aktifkan Pad AI di Pengaturan Aksesibilitas.")
+                        } else {
+                            sendBroadcast(Intent("com.padseai.assistant.EXECUTE").setPackage(packageName).putExtra("action", result.action.name))
+                        }
                     }
+                    VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
+                    VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
+                    VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
+                    VoiceCommandParser.Action.UNMUTE -> adjustVolume(AudioManager.ADJUST_UNMUTE)
+                    VoiceCommandParser.Action.OPEN_YOUTUBE -> openApp("com.google.android.youtube", "YouTube", status)
+                    VoiceCommandParser.Action.OPEN_BROWSER -> openBrowser(status)
+                    VoiceCommandParser.Action.OPEN_SETTINGS -> startActivity(Intent(Settings.ACTION_SETTINGS))
+                    VoiceCommandParser.Action.UNKNOWN -> Unit
                 }
-                VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
-                VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
-                VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
-                VoiceCommandParser.Action.UNMUTE -> adjustVolume(AudioManager.ADJUST_UNMUTE)
-                VoiceCommandParser.Action.OPEN_YOUTUBE -> openApp("com.google.android.youtube", "YouTube", status)
-                VoiceCommandParser.Action.OPEN_BROWSER -> openBrowser(status)
-                VoiceCommandParser.Action.OPEN_SETTINGS -> startActivity(Intent(Settings.ACTION_SETTINGS))
-                VoiceCommandParser.Action.UNKNOWN -> Unit
             }
         }, { message -> runOnUiThread { status(message) } })
     }
