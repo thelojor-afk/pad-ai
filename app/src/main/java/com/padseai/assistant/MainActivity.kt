@@ -53,7 +53,15 @@ class MainActivity : ComponentActivity() {
                 onStopListening = { speech.stop() },
                 onAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
                 onCheckAccessibility = { isPadAccessibilityEnabled() },
-                onMicPermission = { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701) }
+                onMicPermission = { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701) },
+                onDownloadModel = { progress, complete ->
+                    speech.installModel(
+                        onProgress = { percent, file -> runOnUiThread { progress(percent, file) } },
+                        onComplete = { result -> runOnUiThread {
+                            complete(result.isSuccess, result.exceptionOrNull()?.message ?: "Model Indonesia berhasil dipasang.")
+                        } }
+                    )
+                }
             )
         }
     }
@@ -66,14 +74,14 @@ class MainActivity : ComponentActivity() {
 
     private fun listen(status: (String) -> Unit) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            status("Izinkan mikrofon terlebih dahulu.")
+            runOnUiThread { status("Izinkan mikrofon terlebih dahulu.") }
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701)
             return
         }
 
         speech.listen({ phrase ->
             val result = VoiceCommandParser.parse(phrase)
-            status("Kamu: $phrase\n${result.message}")
+            runOnUiThread { status("Kamu: $phrase\n${result.message}") }
             when (result.action) {
                 VoiceCommandParser.Action.BACK,
                 VoiceCommandParser.Action.HOME,
@@ -98,7 +106,7 @@ class MainActivity : ComponentActivity() {
                 VoiceCommandParser.Action.OPEN_SETTINGS -> startActivity(Intent(Settings.ACTION_SETTINGS))
                 VoiceCommandParser.Action.UNKNOWN -> Unit
             }
-        }, status)
+        }, { message -> runOnUiThread { status(message) } })
     }
 
     private fun adjustVolume(direction: Int) {
@@ -133,12 +141,17 @@ private fun PadAiScreen(
     onStopListening: () -> Unit,
     onAccessibility: () -> Unit,
     onCheckAccessibility: () -> Boolean,
-    onMicPermission: () -> Unit
+    onMicPermission: () -> Unit,
+    onDownloadModel: ((Int, String) -> Unit, (Boolean, String) -> Unit) -> Unit
 ) {
     var status by remember { mutableStateOf("Siap menerima perintah") }
     var listening by remember { mutableStateOf(false) }
     var accessEnabled by remember { mutableStateOf(accessibilityEnabled) }
     var tab by remember { mutableIntStateOf(0) }
+    var modelReady by remember { mutableStateOf(offlineSpeechAvailable) }
+    var downloadBusy by remember { mutableStateOf(false) }
+    var downloadPercent by remember { mutableIntStateOf(0) }
+    var downloadStatus by remember { mutableStateOf("") }
 
     MaterialTheme(colorScheme = darkColorScheme(background = Ink, surface = Panel, primary = Mint, onPrimary = Ink)) {
         Scaffold(containerColor = Ink, bottomBar = {
@@ -230,8 +243,8 @@ private fun PadAiScreen(
                                     Spacer(Modifier.width(8.dp))
                                     Text(if (accessEnabled) "Kontrol layar aktif" else "Kontrol layar belum diaktifkan", color = if (accessEnabled) Mint else Warning, fontSize = 12.sp)
                                 }
-                                if (!offlineSpeechAvailable) {
-                                    Text("Mesin pengenal suara offline bawaan tidak tersedia. Dukungan mesin suara lokal mandiri masih dalam pengembangan.", color = Warning, fontSize = 12.sp)
+                                if (!modelReady) {
+                                    Text("Model suara Indonesia belum dipasang. Buka Pengaturan untuk mengunduhnya satu kali.", color = Warning, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -270,16 +283,51 @@ private fun PadAiScreen(
                     item {
                         SettingCard(
                             title = "Mikrofon",
-                            description = "Hanya memakai pengenal suara on-device yang tersedia. Pad AI tidak meminta izin internet dan tidak mengirim audio ke server.",
+                            description = "Mikrofon diproses langsung di tablet. Audio tidak dikirim ke server.",
                             action = "IZINKAN MIKROFON",
                             onClick = onMicPermission
                         )
                     }
                     item {
-                        Text(
-                            "Mesin suara lokal mandiri, model Bahasa Indonesia, dan perintah layar yang lebih luas masih dalam tahap pengembangan. Model suara akan diunduh terpisah setelah pilihan model dan ukurannya dipastikan.",
-                            color = Muted, fontSize = 13.sp
-                        )
+                        Surface(color = Panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("Mesin suara Indonesia", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Text(
+                                    if (modelReady) "Whisper Tiny Indonesia sudah terpasang. Pengenalan ucapan berjalan lokal tanpa internet."
+                                    else "Whisper Tiny Indonesia • unduhan sekitar 146 MB. Internet hanya digunakan untuk mengunduh model, bukan saat mengenali suara.",
+                                    color = Muted, fontSize = 13.sp
+                                )
+                                if (downloadBusy) {
+                                    LinearProgressIndicator(progress = { downloadPercent / 100f }, modifier = Modifier.fillMaxWidth())
+                                    Text("Mengunduh $downloadPercent% • $downloadStatus", color = Mint, fontSize = 12.sp)
+                                } else if (downloadStatus.isNotBlank()) {
+                                    Text(downloadStatus, color = if (modelReady) Mint else Warning, fontSize = 12.sp)
+                                }
+                                Button(
+                                    enabled = !downloadBusy && !modelReady,
+                                    onClick = {
+                                        downloadBusy = true
+                                        downloadPercent = 0
+                                        downloadStatus = "Menyiapkan unduhan..."
+                                        onDownloadModel(
+                                            { percent, file ->
+                                                downloadPercent = percent
+                                                downloadStatus = file
+                                            },
+                                            { success, message ->
+                                                downloadBusy = false
+                                                modelReady = success
+                                                downloadPercent = if (success) 100 else downloadPercent
+                                                downloadStatus = message
+                                            }
+                                        )
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(if (modelReady) "MODEL SUDAH TERPASANG" else if (downloadBusy) "SEDANG MENGUNDUH..." else "UNDUH MODEL SUARA")
+                                }
+                            }
+                        }
                     }
                 }
             }
