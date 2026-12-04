@@ -16,6 +16,12 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.SCROLL_UP, VoiceCommandParser.parse("Scroll ke atas").action)
     }
 
+    @Test fun recognizesScreenReadingCommand() {
+        assertEquals(VoiceCommandParser.Action.READ_SCREEN, VoiceCommandParser.parse("Bacakan layar").action)
+        assertEquals(VoiceCommandParser.Action.READ_SCREEN, VoiceCommandParser.parse("Tolong bacakan isi layar dong").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan bacakan layar").action)
+    }
+
     @Test fun recognizesDeviceControls() {
         assertEquals(VoiceCommandParser.Action.VOLUME_UP, VoiceCommandParser.parse("Besarkan volume").action)
         assertEquals(VoiceCommandParser.Action.VOLUME_UP, VoiceCommandParser.parse("Tolong naikkan volume").action)
