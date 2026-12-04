@@ -34,6 +34,7 @@ class ChessTapAccessibilityService : AccessibilityService() {
     private var expanded = false
     private var orientationWhite = true
     private var turnWhite = true
+    @Volatile private var activeController: ScreenChessController? = null
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
@@ -175,7 +176,9 @@ class ChessTapAccessibilityService : AccessibilityService() {
                     .setMessage("Orientasi: $bottom di bawah. Giliran: $side. Aplikasi akan membaca layar, mengenali papan, memeriksa posisi, menganalisis Stockfish, lalu mengetuk satu langkah. Pastikan pilihan benar. Gunakan hanya pada papan latihan atau aplikasi yang mengizinkan otomasi.")
                     .setNegativeButton("BATAL", null)
                     .setPositiveButton("MULAI") { _, _ ->
-                        ScreenChessController(this@ChessTapAccessibilityService).detectAndPlay(orientationWhite, turnWhite)
+                        val controller = ScreenChessController(this@ChessTapAccessibilityService)
+                        activeController = controller
+                        controller.detectAndPlay(orientationWhite, turnWhite)
                     }
                     .show()
             }
@@ -189,7 +192,15 @@ class ChessTapAccessibilityService : AccessibilityService() {
                 hidePanel()
             }
         }
-        val stop = Button(this).apply { text = "STOP / TUTUP"; setOnClickListener { hidePanel() } }
+        val stop = Button(this).apply {
+            text = "STOP OTOMATISASI"
+            setOnClickListener {
+                activeController?.stopAutomation()
+                activeController = null
+                Toast.makeText(this@ChessTapAccessibilityService, "Perintah berhenti dikirim", Toast.LENGTH_SHORT).show()
+                hidePanel()
+            }
+        }
         box.addView(heading); box.addView(guide); box.addView(move)
         box.addView(xInput); box.addView(yInput); box.addView(sizeInput)
         box.addView(orientation); box.addView(turn); box.addView(execute); box.addView(auto); box.addView(open); box.addView(stop)
