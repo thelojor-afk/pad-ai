@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -51,6 +51,14 @@ object VoiceCommandParser {
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
 
+
+        if (text.startsWith("catat ") || text.startsWith("simpan catatan ")) {
+            val note = text.removePrefix("catat ").removePrefix("simpan catatan ").trim()
+            if (note.isNotBlank()) return Result(Action.SAVE_NOTE, "Menyimpan catatan secara lokal.", note)
+        }
+        if (text in setOf("baca catatan", "lihat catatan", "tampilkan catatan", "daftar catatan", "buka catatan")) {
+            return Result(Action.SHOW_NOTES, "Menampilkan catatan yang tersimpan di perangkat.")
+        }
 
         val conversionText = text.removePrefix("konversi ").removePrefix("ubah ").trim()
         if ((text.startsWith("konversi ") || text.startsWith("ubah ")) &&
