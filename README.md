@@ -31,6 +31,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - "Buka Chrome"
 - "Buka Spotify" (atau nama aplikasi lain yang terpasang)
 - "Daftar aplikasi"
+- "Atur volume 50 persen"
 - "Buka pengaturan"
 - "Kembali"
 - "Ke layar utama"
@@ -69,7 +70,7 @@ Setelah model Whisper Indonesia diunduh satu kali, pengenalan suara berjalan di 
 
 - Navigasi: kembali, beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir atas/bawah.
 - Membaca teks yang terlihat di layar melalui Accessibility Service dan Android Text-to-Speech.
-- Volume: naik, turun, senyap, bunyikan.
+- Volume media: naik, turun, senyap, bunyikan, dan atur persentase dengan perintah "Atur volume 50 persen" (rentang 0–100).
 - Membuka aplikasi: YouTube, browser, kamera, galeri, kalkulator, Google Maps, WhatsApp, pengelola file, dan jam/alarm (bergantung aplikasi yang terpasang).
 - Pengaturan perangkat: Wi-Fi, Bluetooth, tampilan, dan suara.
 - Informasi lokal: status baterai, waktu, tanggal, bantuan perintah, dan daftar aplikasi terpasang.
