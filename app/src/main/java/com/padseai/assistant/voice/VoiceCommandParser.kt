@@ -10,10 +10,10 @@ object VoiceCommandParser {
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
-        BATTERY_STATUS, SHOW_HELP, SHOW_TIME, SHOW_DATE, LIST_APPS, OPEN_APP, UNKNOWN
+        BATTERY_STATUS, SHOW_HELP, SHOW_TIME, SHOW_DATE, LIST_APPS, OPEN_APP, SET_VOLUME, UNKNOWN
     }
 
-    data class Result(val action: Action, val message: String, val targetName: String? = null)
+    data class Result(val action: Action, val message: String, val targetName: String? = null, val targetValue: Int? = null)
 
     fun parse(input: String): Result {
         var text = Normalizer.normalize(input.lowercase(Locale("id", "ID")), Normalizer.Form.NFD)
@@ -39,6 +39,19 @@ object VoiceCommandParser {
             }
         } while (changed)
         text = text.removeSuffix(" dong").removeSuffix(" ya").removeSuffix(" deh").trim()
+
+        if (true) {
+            Regex("""^(atur|setel|set) volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
+                val percent = match.groupValues[2].toIntOrNull()
+                if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
+                else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
+            }?.let { return it }
+            Regex("""^volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
+                val percent = match.groupValues[1].toIntOrNull()
+                if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
+                else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
+            }?.let { return it }
+        }
 
         return when {
             text in setOf("bantuan", "apa yang bisa kamu lakukan", "perintah apa saja", "fitur offline", "menu bantuan") ->
