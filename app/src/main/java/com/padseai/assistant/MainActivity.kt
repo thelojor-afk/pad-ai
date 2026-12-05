@@ -154,6 +154,8 @@ class MainActivity : ComponentActivity() {
                     VoiceCommandParser.Action.SHOW_TIME -> status("Waktu perangkat: " + SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date()))
                     VoiceCommandParser.Action.SHOW_DATE -> status("Tanggal perangkat: " + SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(Date()))
                     VoiceCommandParser.Action.SHOW_HELP -> status(offlineHelpText())
+                    VoiceCommandParser.Action.LIST_APPS -> status(listInstalledApps())
+                    VoiceCommandParser.Action.OPEN_APP -> openInstalledApp(result.targetName.orEmpty(), status)
                     VoiceCommandParser.Action.UNKNOWN -> Unit
                 }
             }
@@ -190,8 +192,54 @@ class MainActivity : ComponentActivity() {
         return "Baterai tersisa $percent persen, $charging$tempText."
     }
 
+
+    private fun openInstalledApp(spokenName: String, status: (String) -> Unit) {
+        val query = normalizeAppName(spokenName)
+        if (query.isBlank()) {
+            status("Sebutkan nama aplikasi yang ingin dibuka.")
+            return
+        }
+        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val matches = packageManager.queryIntentActivities(launcherIntent, 0).mapNotNull { info ->
+            val label = info.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+            if (label.isBlank()) null else Triple(label, normalizeAppName(label), info.activityInfo.packageName)
+        }
+        val exact = matches.filter { it.second == query }
+        val candidates = if (exact.isNotEmpty()) exact else matches.filter { it.second.contains(query) || query.contains(it.second) }
+        val distinctPackages = candidates.distinctBy { it.third }
+        if (distinctPackages.size != 1) {
+            val names = distinctPackages.take(5).joinToString(", ") { it.first }
+            status(if (distinctPackages.isEmpty()) "Aplikasi '$spokenName' tidak ditemukan. Ucapkan 'daftar aplikasi' untuk melihat pilihan."
+                else "Nama '$spokenName' cocok dengan beberapa aplikasi: $names. Sebutkan nama yang lebih lengkap.")
+            return
+        }
+        val selected = distinctPackages.first()
+        val launch = packageManager.getLaunchIntentForPackage(selected.third)
+        if (launch == null) status("Aplikasi ${selected.first} tidak memiliki halaman pembuka.")
+        else runCatching { startActivity(launch) }.onFailure { status("Tidak dapat membuka ${selected.first}.") }
+    }
+
+    private fun listInstalledApps(): String {
+        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val names = packageManager.queryIntentActivities(launcherIntent, 0)
+            .mapNotNull { it.loadLabel(packageManager)?.toString()?.trim() }
+            .filter { it.isNotBlank() }.distinct()
+            .sortedBy { it.lowercase(Locale("id", "ID")) }
+        if (names.isEmpty()) return "Tidak menemukan aplikasi yang dapat dibuka."
+        val shown = names.take(35)
+        val suffix = if (names.size > shown.size) ". Dan ${names.size - shown.size} aplikasi lainnya." else "."
+        return "Aplikasi yang dapat dibuka: ${shown.joinToString(", ")}$suffix"
+    }
+
+    private fun normalizeAppName(value: String): String =
+        java.text.Normalizer.normalize(value.lowercase(Locale("id", "ID")), java.text.Normalizer.Form.NFD)
+            .replace(Regex("""\p{Mn}+"""), "")
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+
     private fun offlineHelpText(): String =
-        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume, buka YouTube dan browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
 
     private fun adjustVolume(direction: Int) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
