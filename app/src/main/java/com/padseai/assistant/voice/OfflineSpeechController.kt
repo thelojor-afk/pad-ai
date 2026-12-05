@@ -77,7 +77,10 @@ class OfflineSpeechController(private val context: Context) {
 
                 while (recording.get() && totalMs < MAX_RECORDING_MS) {
                     val count = recorder.read(buffer, 0, buffer.size)
-                    if (count <= 0) continue
+                    if (count < 0) {
+                        error("Pembacaan mikrofon terhenti (kode audio $count). Coba mulai ulang mikrofon.")
+                    }
+                    if (count == 0) continue
                     var energy = 0.0
                     for (i in 0 until count) energy += buffer[i].toDouble() * buffer[i].toDouble()
                     val rms = sqrt(energy / count)
