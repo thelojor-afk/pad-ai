@@ -29,6 +29,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - Catatan suara offline yang disimpan lokal pada perangkat (maksimal 100 catatan, tanpa sinkronisasi cloud).
 - Timer suara yang membuka aplikasi Jam Android untuk konfirmasi (detik, menit, jam; maksimal 7 hari).
 - Alarm suara offline yang menyiapkan jam dan menit pada aplikasi Jam Android untuk dikonfirmasi pengguna.
+- Kamus offline Indonesia–Inggris/Inggris–Indonesia dengan kosakata dan frasa umum; pencarian kata yang belum tersedia memberi tahu pengguna tanpa mengakses internet.
 
 ## Contoh perintah
 
@@ -46,6 +47,10 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - "Atur timer 5 menit"
 - "Atur alarm jam 6 pagi"
 - "Alarm pukul 18:30"
+- "Apa arti rumah"
+- "Bahasa Inggris selamat pagi"
+- "Translate thank you"
+- "Bahasa Indonesia beautiful"
 - "Ubah 100 cm menjadi meter"
 - "Buka pengaturan"
 - "Kembali"
