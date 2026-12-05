@@ -86,9 +86,10 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
     var ttsReady by remember { mutableStateOf(false) }
 
     DisposableEffect(context) {
-        val engine = TextToSpeech(context) { result ->
+        lateinit var engine: TextToSpeech
+        engine = TextToSpeech(context) { result ->
             if (result == TextToSpeech.SUCCESS) {
-                ttsReady = engineLanguage(engine)
+                tts?.let { ttsReady = engineLanguage(it) }
             }
         }
         tts = engine
