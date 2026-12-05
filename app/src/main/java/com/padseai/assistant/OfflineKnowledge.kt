@@ -33,7 +33,32 @@ object OfflineKnowledge {
         "persegi" to "Persegi adalah bangun datar dengan empat sisi sama panjang dan empat sudut siku-siku.",
         "pecahan" to "Pecahan menyatakan bagian dari keseluruhan dan ditulis sebagai pembilang di atas penyebut, misalnya 1/2.",
         "air mendidih" to "Pada tekanan udara sekitar 1 atmosfer, air murni mendidih pada suhu sekitar 100 derajat Celsius. Titik didih berubah jika tekanannya berubah.",
-        "langit biru" to "Langit tampak biru terutama karena molekul udara lebih kuat menghamburkan cahaya biru dari Matahari dibandingkan cahaya merah. Fenomena ini disebut hamburan Rayleigh."
+        "langit biru" to "Langit tampak biru terutama karena molekul udara lebih kuat menghamburkan cahaya biru dari Matahari dibandingkan cahaya merah. Fenomena ini disebut hamburan Rayleigh.",
+        "oksigen" to "Oksigen adalah unsur kimia dengan simbol O. Gas oksigen menyusun sekitar 21 persen udara kering di permukaan Bumi dan diperlukan banyak organisme untuk respirasi.",
+        "karbon dioksida" to "Karbon dioksida atau CO₂ adalah gas yang dihasilkan antara lain oleh respirasi dan pembakaran. Tumbuhan menggunakannya dalam fotosintesis.",
+        "rantai makanan" to "Rantai makanan menggambarkan perpindahan energi melalui hubungan makan dan dimakan. Contoh sederhana: rumput dimakan belalang, belalang dimakan katak, lalu katak dimakan ular.",
+        "siklus air" to "Siklus air adalah peredaran air di Bumi: penguapan, kondensasi membentuk awan, presipitasi seperti hujan, lalu air mengalir atau meresap kembali.",
+        "gempa bumi" to "Gempa bumi adalah getaran permukaan Bumi akibat pelepasan energi dari dalam Bumi, sering berkaitan dengan pergerakan patahan atau lempeng tektonik.",
+        "gunung berapi" to "Gunung berapi adalah tempat keluarnya magma, gas, dan material dari dalam Bumi ke permukaan. Aktivitasnya dapat berupa letusan maupun keluarnya lava.",
+        "samudra" to "Samudra adalah wilayah lautan sangat luas. Ada lima samudra utama: Pasifik, Atlantik, Hindia, Selatan, dan Arktik.",
+        "benua" to "Dalam pembagian yang umum di Indonesia, terdapat tujuh benua: Asia, Afrika, Amerika Utara, Amerika Selatan, Antarktika, Eropa, dan Australia.",
+        "indonesia" to "Indonesia adalah negara kepulauan di Asia Tenggara. Ibu kotanya sedang dalam proses perpindahan dari Jakarta ke Nusantara; status dan tahapan administrasinya dapat berubah.",
+        "pancasila" to "Pancasila adalah dasar negara Indonesia yang terdiri dari lima sila: Ketuhanan Yang Maha Esa; Kemanusiaan yang adil dan beradab; Persatuan Indonesia; Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan; serta Keadilan sosial bagi seluruh rakyat Indonesia.",
+        "proklamasi indonesia" to "Proklamasi Kemerdekaan Indonesia dibacakan pada 17 Agustus 1945 oleh Soekarno didampingi Mohammad Hatta di Jakarta.",
+        "kemerdekaan indonesia" to "Indonesia memproklamasikan kemerdekaannya pada 17 Agustus 1945. Tanggal tersebut diperingati setiap tahun sebagai Hari Kemerdekaan Republik Indonesia.",
+        "sejarah" to "Sejarah adalah kajian tentang peristiwa masa lalu manusia berdasarkan sumber dan bukti, seperti dokumen, artefak, dan kesaksian.",
+        "demokrasi pancasila" to "Demokrasi Pancasila adalah demokrasi yang berlandaskan nilai-nilai Pancasila dan UUD 1945, termasuk musyawarah, perwakilan, serta penghormatan hak warga negara.",
+        "hak asasi manusia" to "Hak asasi manusia adalah hak dasar yang melekat pada setiap manusia, seperti hak hidup, kebebasan, keamanan, dan perlakuan yang setara.",
+        "keliling persegi" to "Keliling persegi adalah empat kali panjang sisinya: K = 4 × sisi.",
+        "luas persegi" to "Luas persegi adalah sisi dikalikan sisi: L = sisi × sisi.",
+        "luas segitiga" to "Luas segitiga adalah setengah hasil kali alas dan tinggi: L = 1/2 × alas × tinggi.",
+        "keliling lingkaran" to "Keliling lingkaran dihitung dengan rumus K = 2 × π × jari-jari atau K = π × diameter.",
+        "luas lingkaran" to "Luas lingkaran dihitung dengan rumus L = π × r², dengan r sebagai jari-jari.",
+        "sistem operasi" to "Sistem operasi adalah perangkat lunak utama yang mengelola perangkat keras dan menyediakan layanan bagi aplikasi. Contohnya Android, Linux, Windows, dan macOS.",
+        "kata sandi" to "Kata sandi adalah rahasia autentikasi untuk melindungi akun. Gunakan kata sandi unik dan panjang, jangan membagikannya, dan aktifkan autentikasi dua faktor bila tersedia.",
+        "phishing" to "Phishing adalah penipuan yang mencoba mencuri informasi melalui pesan atau situs palsu. Periksa alamat pengirim dan URL, jangan membuka tautan mencurigakan, dan jangan pernah memberikan kode OTP.",
+        "daur ulang" to "Daur ulang adalah proses mengolah kembali bahan bekas menjadi bahan atau produk yang dapat digunakan. Memilah sampah membantu proses ini.",
+        "perubahan iklim" to "Perubahan iklim adalah perubahan jangka panjang pada pola suhu dan cuaca. Aktivitas manusia, terutama emisi gas rumah kaca dari bahan bakar fosil, menjadi penyebab utama pemanasan global saat ini."
     )
 
     private fun normalize(value: String): String =
