@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -53,6 +53,14 @@ object VoiceCommandParser {
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
 
+
+        Regex("""^(?:atur |pasang |setel )?timer (\\d{1,4}) (detik|menit|jam)$""").matchEntire(text)?.let { match ->
+            val amount = match.groupValues[1].toIntOrNull() ?: 0
+            val multiplier = when (match.groupValues[2]) { "detik" -> 1; "menit" -> 60; else -> 3600 }
+            val seconds = amount * multiplier
+            if (seconds in 1..604800) return Result(Action.SET_TIMER, "Membuka timer perangkat.", targetValue = seconds)
+            return Result(Action.UNKNOWN, "Durasi timer harus antara 1 detik dan 7 hari.")
+        }
 
         if (text.startsWith("catat ") || text.startsWith("simpan catatan ")) {
             val note = text.removePrefix("catat ").removePrefix("simpan catatan ").trim()
