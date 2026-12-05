@@ -60,6 +60,15 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.SHOW_HELP, VoiceCommandParser.parse("Apa yang bisa kamu lakukan").action)
     }
 
+    @Test fun recognizesDynamicAppCommands() {
+        val open = VoiceCommandParser.parse("Buka aplikasi Spotify")
+        assertEquals(VoiceCommandParser.Action.OPEN_APP, open.action)
+        assertEquals("spotify", open.targetName)
+        assertEquals(VoiceCommandParser.Action.OPEN_APP, VoiceCommandParser.parse("Buka Telegram").action)
+        assertEquals(VoiceCommandParser.Action.LIST_APPS, VoiceCommandParser.parse("Daftar aplikasi").action)
+        assertEquals(VoiceCommandParser.Action.LIST_APPS, VoiceCommandParser.parse("Aplikasi apa saja").action)
+    }
+
     @Test fun rejectsNegatedCommandsBeforeMatching() {
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan buka kamera").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("tolong jangan buka WhatsApp").action)
