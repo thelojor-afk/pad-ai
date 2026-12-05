@@ -71,7 +71,7 @@ object VoiceCommandParser {
                 Result(Action.OPEN_FILES, "Membuka pengelola file.")
             text in setOf("buka jam", "buka alarm", "atur alarm", "jam alarm") ->
                 Result(Action.OPEN_CLOCK, "Membuka aplikasi jam.")
-            text in setOf("wifi", "pengaturan wifi", "buka wifi", "atur wifi") ->
+            text in setOf("wifi", "wi fi", "pengaturan wifi", "pengaturan wi fi", "buka wifi", "buka wi fi", "atur wifi", "atur wi fi") ->
                 Result(Action.WIFI_SETTINGS, "Membuka pengaturan Wi-Fi.")
             text in setOf("bluetooth", "pengaturan bluetooth", "buka bluetooth", "atur bluetooth") ->
                 Result(Action.BLUETOOTH_SETTINGS, "Membuka pengaturan Bluetooth.")
