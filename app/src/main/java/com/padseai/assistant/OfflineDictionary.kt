@@ -35,7 +35,7 @@ object OfflineDictionary {
         "sedih" to "sad", "marah" to "angry", "takut" to "afraid", "lelah" to "tired",
         "hari" to "day", "malam" to "night", "pagi" to "morning", "siang" to "afternoon",
         "kemarin" to "yesterday", "besok" to "tomorrow", "sekarang" to "now", "nanti" to "later",
-        "waktu" to "time", "hari ini" to "today", "minggu" to "week", "bulan" to "month",
+        "waktu" to "time", "hari ini" to "today", "pekan" to "week", "bulan" to "month",
         "tahun" to "year", "satu" to "one", "dua" to "two", "tiga" to "three",
         "empat" to "four", "lima" to "five", "enam" to "six", "tujuh" to "seven",
         "delapan" to "eight", "sembilan" to "nine", "sepuluh" to "ten",
