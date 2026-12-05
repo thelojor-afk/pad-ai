@@ -1,6 +1,6 @@
 # Offline speech engine integration
 
-Status: implementation integrated in source; CI has passed for commit `fbc4b90`, but subsequent changes and real-device validation are still required.
+Status: implementation integrated in source. Recent source checks have passed; the new CI check for the packaged `arm64-v8a` native library is pending. Real-device validation is still required.
 
 ## Implemented in the app
 
@@ -33,15 +33,14 @@ The Android sample for sherpa-onnx v1.13.5 uses this JitPack coordinate:
 implementation("com.github.k2-fsa.sherpa-onnx:sherpa-onnx:1.13.5")
 ```
 
-JitPack is configured in `settings.gradle.kts`. The dependency must still pass this repository's CI build and Android ABI checks before the integration is considered validated.
+JitPack is configured in `settings.gradle.kts`. The repository CI compiles/tests the source and now inspects the resolved AAR for `jni/arm64-v8a/*.so`. A successful ABI check confirms that the native ARM64 library is packaged in the dependency, but does not replace testing on the Redmi Pad SE.
 
 ## Remaining validation
 
-1. Re-run Gradle compilation and unit tests after the latest storage-preflight and documentation changes.
-2. Confirm the packaged native library includes `arm64-v8a`.
-3. Test model installation, insufficient-storage handling, checksum rejection, microphone permission denial, cancellation/interruption, empty speech, and Indonesian phrases.
-4. Measure recognition latency and memory on the Redmi Pad SE.
-5. Test recognition with Wi-Fi and mobile data disabled after model installation.
-6. Validate offline Indonesian TTS separately. Android TTS may require a local Indonesian voice package.
+1. Confirm the latest CI run passes both Gradle compilation/unit tests and the sherpa-onnx `arm64-v8a` archive inspection.
+2. Test model installation, insufficient-storage handling, checksum rejection, microphone permission denial, cancellation/interruption, empty speech, and Indonesian phrases.
+3. Measure recognition latency and memory on the Redmi Pad SE.
+4. Test recognition with Wi-Fi and mobile data disabled after model installation.
+5. Validate offline Indonesian TTS separately. Android TTS may require a local Indonesian voice package.
 
 Do not report standalone offline speech as complete until the app initializes the local model and passes an Indonesian microphone test on the target tablet with all network connectivity disabled.
