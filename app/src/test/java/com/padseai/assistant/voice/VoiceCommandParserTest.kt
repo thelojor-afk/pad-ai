@@ -14,7 +14,7 @@ class VoiceCommandParserTest {
         assertEquals("house", OfflineDictionary.lookup(meaning.targetName.orEmpty()))
         assertEquals("good morning", OfflineDictionary.lookup(VoiceCommandParser.parse("Bahasa Inggris selamat pagi").targetName.orEmpty()))
         assertEquals("terima kasih", OfflineDictionary.lookup(VoiceCommandParser.parse("Translate thank you").targetName.orEmpty()))
-        assertEquals("beautiful", OfflineDictionary.lookup("id-en:indah"))
+        assertEquals("beautiful", OfflineDictionary.lookup("id-en:cantik"))
         assertEquals("Kata “qwerty” belum ada di kamus offline. Coba kata lain atau gunakan percakapan AI online.", OfflineDictionary.lookup("auto:qwerty"))
     }
     @Test fun recognizesNaturalIndonesianCommands() {
