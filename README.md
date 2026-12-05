@@ -3,7 +3,7 @@
 Asisten kontrol suara untuk tablet Android (target awal: Redmi Pad SE). Repository ini berisi **kode sumber pengembangan**, bukan APK rilis.
 
 ## Prinsip produk
-- Pemrosesan suara lokal; tidak ada izin INTERNET di manifest aplikasi.
+- Pengenalan suara dan kontrol utama berjalan lokal setelah model terpasang. Izin INTERNET hanya dipakai oleh tombol unduh model yang dipilih pengguna; tidak ada audio yang dikirim ke server.
 - Tidak memakai root, ADB, atau server cloud.
 - Kontrol layar hanya berjalan setelah pengguna mengaktifkan Accessibility Service Android.
 - Perintah yang tidak dikenali tidak menjalankan tindakan.
@@ -33,7 +33,7 @@ Asisten kontrol suara untuk tablet Android (target awal: Redmi Pad SE). Reposito
 - "Senyapkan" / "Bunyikan"
 
 ## Batasan yang diketahui
-Pengenal suara bawaan Android hanya bekerja offline jika perangkat menyediakan layanan on-device dan model Bahasa Indonesia yang terpasang. `EXTRA_PREFER_OFFLINE` bukan jaminan bahwa semua perangkat menyediakan model offline; Pad AI tidak menambahkan izin internet dan akan menampilkan kegagalan jika layanan tidak tersedia.
+Mesin pengenal suara mandiri sherpa-onnx sedang diintegrasikan. Unduhan model Indonesia sekitar 146 MiB memerlukan internet dan hanya dimulai saat pengguna menekan tombol unduh. Setelah model terpasang, pengenalan suara dilakukan lokal tanpa koneksi internet. Aplikasi tetap membutuhkan internet untuk mengunduh model dan tidak mengirim audio ke server.
 
 ## Tahapan pengembangan berikutnya
 1. Integrasi mesin ASR lokal mandiri dengan model multilingual yang mendukung Bahasa Indonesia.
@@ -43,4 +43,4 @@ Pengenal suara bawaan Android hanya bekerja offline jika perangkat menyediakan l
 5. Build/test dan pengujian nyata di Redmi Pad SE sebelum APK dibagikan.
 
 ## Pemeriksaan otomatis
-Workflow `Android source checks` menjalankan kompilasi dan unit test pada GitHub-hosted runner (penyesuaian setup SDK masih diverifikasi). Workflow ini hanya menguji kode sumber; tidak menerbitkan APK dan tidak menyentuh runner Termux pribadi.\n\n## Build\nProyek memakai Android Gradle Plugin, Kotlin, dan Jetpack Compose. Build belum dinyatakan lulus; perlu dijalankan pada lingkungan Android SDK yang sesuai.
+Workflow `Android source checks` menjalankan kompilasi dan unit test pada GitHub-hosted runner (penyesuaian setup SDK masih diverifikasi). Workflow ini hanya menguji kode sumber; tidak menerbitkan APK dan tidak menyentuh runner Termux pribadi.\n\n## Build\nProyek memakai Android Gradle Plugin, Kotlin, dan Jetpack Compose. GitHub Actions pada commit `fbc4b90` berhasil menjalankan kompilasi dan unit test. Perubahan setelahnya tetap harus diuji ulang. Kelulusan CI belum membuktikan kompatibilitas ABI arm64-v8a atau keberhasilan pengenalan suara di Redmi Pad SE.
