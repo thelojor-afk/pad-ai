@@ -42,7 +42,7 @@ object OfflineKnowledge {
         "gunung berapi" to "Gunung berapi adalah tempat keluarnya magma, gas, dan material dari dalam Bumi ke permukaan. Aktivitasnya dapat berupa letusan maupun keluarnya lava.",
         "samudra" to "Samudra adalah wilayah lautan sangat luas. Ada lima samudra utama: Pasifik, Atlantik, Hindia, Selatan, dan Arktik.",
         "benua" to "Dalam pembagian yang umum di Indonesia, terdapat tujuh benua: Asia, Afrika, Amerika Utara, Amerika Selatan, Antarktika, Eropa, dan Australia.",
-        "indonesia" to "Indonesia adalah negara kepulauan di Asia Tenggara. Ibu kotanya sedang dalam proses perpindahan dari Jakarta ke Nusantara; status dan tahapan administrasinya dapat berubah.",
+        "indonesia" to "Indonesia adalah negara kepulauan di Asia Tenggara yang terdiri dari ribuan pulau dan memiliki keberagaman bahasa, budaya, serta ekosistem.",
         "pancasila" to "Pancasila adalah dasar negara Indonesia yang terdiri dari lima sila: Ketuhanan Yang Maha Esa; Kemanusiaan yang adil dan beradab; Persatuan Indonesia; Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan; serta Keadilan sosial bagi seluruh rakyat Indonesia.",
         "proklamasi indonesia" to "Proklamasi Kemerdekaan Indonesia dibacakan pada 17 Agustus 1945 oleh Soekarno didampingi Mohammad Hatta di Jakarta.",
         "kemerdekaan indonesia" to "Indonesia memproklamasikan kemerdekaannya pada 17 Agustus 1945. Tanggal tersebut diperingati setiap tahun sebagai Hari Kemerdekaan Republik Indonesia.",
