@@ -1,5 +1,7 @@
 package com.padseai.assistant.voice
 
+import com.padseai.assistant.OfflineCalculator
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -91,5 +93,13 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 8 kali 4").action)
         assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 20 dibagi 5").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
+    }
+
+    @Test fun evaluatesMathOfflineWithOperatorPrecedence() {
+        assertEquals("Hasil perhitungan: 17.", OfflineCalculator.evaluate("12 + 5"))
+        assertEquals("Hasil perhitungan: 32.", OfflineCalculator.evaluate("8 * 4"))
+        assertEquals("Hasil perhitungan: 4.", OfflineCalculator.evaluate("20 / 5"))
+        assertEquals("Hasil perhitungan: 14.", OfflineCalculator.evaluate("2 + 3 * 4"))
+        assertEquals("Format hitungan tidak valid atau pembagian dengan nol. Contoh: 'hitung 12 tambah 5'.", OfflineCalculator.evaluate("5 / 0"))
     }
 }
