@@ -1,11 +1,22 @@
 package com.padseai.assistant.voice
 
 import com.padseai.assistant.OfflineCalculator
+import com.padseai.assistant.OfflineDictionary
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class VoiceCommandParserTest {
+    @Test fun recognizesOfflineDictionaryCommands() {
+        val meaning = VoiceCommandParser.parse("Apa arti rumah")
+        assertEquals(VoiceCommandParser.Action.TRANSLATE, meaning.action)
+        assertEquals("auto:rumah", meaning.targetName)
+        assertEquals("house", OfflineDictionary.lookup(meaning.targetName.orEmpty()))
+        assertEquals("good morning", OfflineDictionary.lookup(VoiceCommandParser.parse("Bahasa Inggris selamat pagi").targetName.orEmpty()))
+        assertEquals("terima kasih", OfflineDictionary.lookup(VoiceCommandParser.parse("Translate thank you").targetName.orEmpty()))
+        assertEquals("beautiful", OfflineDictionary.lookup("id-en:indah"))
+        assertEquals("Kata “qwerty” belum ada di kamus offline. Coba kata lain atau gunakan percakapan AI online.", OfflineDictionary.lookup("auto:qwerty"))
+    }
     @Test fun recognizesNaturalIndonesianCommands() {
         assertEquals(VoiceCommandParser.Action.OPEN_YOUTUBE, VoiceCommandParser.parse("Tolong buka YouTube").action)
         assertEquals(VoiceCommandParser.Action.OPEN_YOUTUBE, VoiceCommandParser.parse("Silakan tolong buka YouTube ya").action)
