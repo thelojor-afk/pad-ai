@@ -48,10 +48,6 @@ class OfflineSpeechController(private val context: Context) {
             onStatus("Asisten sedang ditutup. Buka ulang Pad AI.")
             return
         }
-        if (!isOfflineEngineAvailable()) {
-            onStatus("Model suara Indonesia belum dipasang. Buka Pengaturan lalu unduh model terlebih dahulu.")
-            return
-        }
         if (!recording.compareAndSet(false, true)) {
             onStatus("Mikrofon sedang digunakan.")
             return
@@ -61,6 +57,10 @@ class OfflineSpeechController(private val context: Context) {
             executor.execute {
             var recorder: AudioRecord? = null
             try {
+                if (!isOfflineEngineAvailable()) {
+                    onStatus("Model suara Indonesia belum dipasang. Buka Pengaturan lalu unduh model terlebih dahulu.")
+                    return@execute
+                }
                 onStatus("Menyiapkan mesin suara lokal...")
                 val localRecognizer = getRecognizer()
                 val sampleRate = 16_000
@@ -89,6 +89,7 @@ class OfflineSpeechController(private val context: Context) {
                 while (recording.get() && totalMs < MAX_RECORDING_MS) {
                     val count = recorder.read(buffer, 0, buffer.size)
                     if (count < 0) {
+                        if (!recording.get()) break
                         error("Pembacaan mikrofon terhenti (kode audio $count). Coba mulai ulang mikrofon.")
                     }
                     if (count == 0) continue
@@ -127,7 +128,8 @@ class OfflineSpeechController(private val context: Context) {
             } catch (_: SecurityException) {
                 onStatus("Izin mikrofon belum diberikan.")
             } catch (error: Exception) {
-                onStatus("Mesin suara offline gagal: ${error.message ?: "kesalahan tidak diketahui"}")
+                if (!recording.get()) onStatus("Mendengarkan dihentikan.")
+                else onStatus("Mesin suara offline gagal: ${error.message ?: "kesalahan tidak diketahui"}")
             } finally {
                 try { recorder?.stop() } catch (_: Exception) {}
                 recorder?.release()
