@@ -54,7 +54,7 @@ object VoiceCommandParser {
         }?.let { return it }
 
 
-        Regex("""^(?:atur |pasang |setel )?timer (\\d{1,4}) (detik|menit|jam)$""").matchEntire(text)?.let { match ->
+        Regex("""^(?:atur |pasang |setel )?timer (\d{1,4}) (detik|menit|jam)$""").matchEntire(text)?.let { match ->
             val amount = match.groupValues[1].toIntOrNull() ?: 0
             val multiplier = when (match.groupValues[2]) { "detik" -> 1; "menit" -> 60; else -> 3600 }
             val seconds = amount * multiplier
