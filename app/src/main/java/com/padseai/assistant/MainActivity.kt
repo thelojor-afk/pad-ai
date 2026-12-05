@@ -158,6 +158,7 @@ private fun PadAiScreen(
     var status by remember { mutableStateOf("Siap menerima perintah") }
     var listening by remember { mutableStateOf(false) }
     var accessEnabled by remember { mutableStateOf(accessibilityEnabled) }
+    LaunchedEffect(accessibilityEnabled) { accessEnabled = accessibilityEnabled }
     var tab by remember { mutableIntStateOf(0) }
     var modelReady by remember { mutableStateOf(false) }
     var modelChecking by remember { mutableStateOf(true) }
