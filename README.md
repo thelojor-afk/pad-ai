@@ -1,25 +1,32 @@
 # Pad AI
 
-Asisten kontrol suara untuk tablet Android (target awal: Redmi Pad SE). Repository ini berisi **kode sumber pengembangan**, bukan APK rilis.
+Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi Pad SE. Repository ini berisi **kode sumber pengembangan**, bukan APK rilis.
 
 ## Prinsip produk
-- Pengenalan suara dan kontrol utama berjalan lokal setelah model terpasang. Izin INTERNET hanya dipakai oleh tombol unduh model yang dipilih pengguna; tidak ada audio yang dikirim ke server.
-- Tidak memakai root, ADB, atau server cloud.
-- Kontrol layar hanya berjalan setelah pengguna mengaktifkan Accessibility Service Android.
+
+- Pengenalan ucapan menggunakan sherpa-onnx Whisper yang berjalan di perangkat setelah model Indonesia dipasang.
+- Audio mikrofon diproses lokal; tidak dikirim ke server.
+- Internet hanya diperlukan untuk unduhan model pertama kali yang dimulai secara eksplisit oleh pengguna.
+- Tidak memakai root, ADB, atau server cloud untuk kontrol inti.
+- Kontrol layar memerlukan izin Accessibility Service Android.
 - Perintah yang tidak dikenali tidak menjalankan tindakan.
-- Tidak melakukan klik otomatis pada pembayaran, pengiriman pesan, penghapusan, atau tindakan sensitif.
-- Model suara berukuran besar akan dipasang/import terpisah, bukan disimpan di Git.
+- Model suara disimpan di penyimpanan privat aplikasi, bukan di dalam APK atau Git.
 
-## Fungsi yang sudah ada di fondasi
-- Dashboard Compose dengan status mikrofon dan Accessibility.
-- Pengenalan suara on-device Android (jika layanan lokal dan bahasa Indonesia tersedia).
-- Parser perintah Bahasa Indonesia dengan pencocokan yang lebih ketat.
+## Fitur yang sudah terintegrasi di kode sumber
+
+- Dashboard Android berbasis Jetpack Compose.
+- Pengenalan ucapan offline menggunakan sherpa-onnx Whisper Tiny Indonesia.
+- Pemasang model dengan pemeriksaan ruang penyimpanan, ukuran file, dan SHA-256.
+- Penghentian unduhan dan pencegahan unduhan model ganda.
+- Parser perintah Bahasa Indonesia dengan penolakan frasa larangan sederhana.
 - Buka YouTube, Chrome, dan Pengaturan.
-- Kembali, Home, Recent Apps, notifikasi, Quick Settings, scroll.
-- Naik/turun volume, senyap, dan aktifkan suara kembali.
-- Tombol untuk menghentikan sesi mikrofon.
+- Kembali, Home, Recent Apps, panel notifikasi, dan Quick Settings.
+- Scroll atas/bawah melalui Accessibility Service.
+- Membaca teks yang tersedia pada pohon Accessibility.
+- Kontrol volume, senyap, dan aktifkan suara kembali.
 
-## Perintah suara
+## Contoh perintah
+
 - "Buka YouTube"
 - "Buka Chrome"
 - "Buka pengaturan"
@@ -29,18 +36,28 @@ Asisten kontrol suara untuk tablet Android (target awal: Redmi Pad SE). Reposito
 - "Buka notifikasi"
 - "Buka pengaturan cepat"
 - "Gulir ke bawah" / "Gulir ke atas"
+- "Bacakan layar"
 - "Besarkan volume" / "Kecilkan volume"
 - "Senyapkan" / "Bunyikan"
 
-## Batasan yang diketahui
-Mesin pengenal suara mandiri sherpa-onnx sedang diintegrasikan. Unduhan model Indonesia sekitar 146 MiB memerlukan internet dan hanya dimulai saat pengguna menekan tombol unduh. Setelah model terpasang, pengenalan suara dilakukan lokal tanpa koneksi internet. Aplikasi tetap membutuhkan internet untuk mengunduh model dan tidak mengirim audio ke server.
+## Persiapan penggunaan
 
-## Tahapan pengembangan berikutnya
-1. Integrasi mesin ASR lokal mandiri dengan model multilingual yang mendukung Bahasa Indonesia.
-2. Pengelola model lokal (impor/pemeriksaan file, checksum, ukuran dan ruang penyimpanan).
-3. Perintah layar berbasis teks dengan konfirmasi untuk aksi yang berisiko.
-4. Riwayat perintah lokal, pengaturan sensitivitas, dan respons suara offline.
-5. Build/test dan pengujian nyata di Redmi Pad SE sebelum APK dibagikan.
+1. Pasang aplikasi pada perangkat Android yang didukung.
+2. Berikan izin mikrofon.
+3. Aktifkan Pad AI di Pengaturan Aksesibilitas Android untuk navigasi, scroll, dan pembacaan teks layar.
+4. Pada tab Pengaturan, tekan tombol unduh model suara Indonesia. Unduhan sekitar 146 MiB memerlukan internet dan ruang kosong tambahan.
+5. Setelah pemasangan model diverifikasi, pengenalan ucapan berlangsung lokal. Uji kembali dengan Wi-Fi dan data seluler dimatikan.
 
-## Pemeriksaan otomatis
-Workflow `Android source checks` menjalankan kompilasi dan unit test pada GitHub-hosted runner (penyesuaian setup SDK masih diverifikasi). Workflow ini hanya menguji kode sumber; tidak menerbitkan APK dan tidak menyentuh runner Termux pribadi.\n\n## Build\nProyek memakai Android Gradle Plugin, Kotlin, dan Jetpack Compose. GitHub Actions pada commit `fbc4b90` berhasil menjalankan kompilasi dan unit test. Perubahan setelahnya tetap harus diuji ulang. Kelulusan CI belum membuktikan kompatibilitas ABI arm64-v8a atau keberhasilan pengenalan suara di Redmi Pad SE.
+## Batasan yang belum tervalidasi
+
+- Kelulusan CI memvalidasi kompilasi kode sumber, unit test, dan keberadaan library native ARM64 di dependency; ini bukan bukti bahwa semua fungsi telah berjalan di Redmi Pad SE.
+- Akurasi, waktu respons, dan penggunaan RAM model perlu diukur langsung pada perangkat.
+- Pembacaan layar hanya dapat membaca teks dan deskripsi yang diekspos aplikasi melalui Accessibility. Konten gambar, video, canvas, dan sebagian aplikasi yang membatasi akses tidak dapat dibacakan.
+- Suara balasan menggunakan Android TextToSpeech. Ketersediaan suara Bahasa Indonesia secara offline bergantung pada paket suara yang terpasang di perangkat.
+- Beberapa aplikasi mungkin membatasi peluncuran atau kontrol dari layanan Accessibility.
+
+## Pengembangan dan pemeriksaan
+
+Workflow **Android source checks** menjalankan unit test, kompilasi yang diperlukan, dan pemeriksaan library sherpa-onnx ARM64. Workflow tersebut tidak menerbitkan APK dan tidak mengubah runner Termux pribadi.
+
+Pengujian nyata pada Redmi Pad SE masih menjadi gerbang sebelum aplikasi dinyatakan siap. Jangan menganggap aplikasi sudah tervalidasi sepenuhnya hanya karena CI lulus.
