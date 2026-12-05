@@ -92,6 +92,8 @@ class VoiceCommandParserTest {
         assertEquals("12 + 5", sum.targetName)
         assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 8 kali 4").action)
         assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 20 dibagi 5").action)
+        assertEquals("2.5 + 1.5", VoiceCommandParser.parse("Hitung 2,5 tambah 1,5").targetName)
+        assertEquals("Hasil perhitungan: 4.", OfflineCalculator.evaluate(VoiceCommandParser.parse("Hitung 2,5 tambah 1,5").targetName.orEmpty()))
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
     }
 
@@ -108,6 +110,7 @@ class VoiceCommandParserTest {
         val parsed = VoiceCommandParser.parse("Konversi 5 km ke meter")
         assertEquals(VoiceCommandParser.Action.CONVERT_UNITS, parsed.action)
         assertEquals("5 km ke meter", parsed.targetName)
+        assertEquals("1.5 km ke meter", VoiceCommandParser.parse("Konversi 1,5 km ke meter").targetName)
         assertEquals(VoiceCommandParser.Action.CONVERT_UNITS, VoiceCommandParser.parse("Ubah 100 cm menjadi meter").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan konversi 5 km ke meter").action)
     }
