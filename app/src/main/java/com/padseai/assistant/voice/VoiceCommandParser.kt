@@ -68,6 +68,13 @@ object VoiceCommandParser {
             return Result(Action.CONVERT_UNITS, "Mengonversi satuan secara offline.", conversionText)
         }
 
+        Regex("""^hitung (\\d+(?:\\.\\d+)?) persen dari (\\d+(?:\\.\\d+)?)$""").matchEntire(text)?.let { match ->
+            return Result(Action.CALCULATE, "Menghitung persentase secara offline.", "${match.groupValues[1]} * ${match.groupValues[2]} / 100")
+        }
+        Regex("""^berapa persen (\\d+(?:\\.\\d+)?) dari (\\d+(?:\\.\\d+)?)$""").matchEntire(text)?.let { match ->
+            return Result(Action.CALCULATE, "Menghitung persentase secara offline.", "${match.groupValues[1]} / ${match.groupValues[2]} * 100")
+        }
+
         val calculation = text.removePrefix("hitung ").trim()
             .replace(Regex("""\btambah\b"""), "+")
             .replace(Regex("""\bditambah\b"""), "+")
