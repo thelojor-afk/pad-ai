@@ -122,6 +122,7 @@ class MainActivity : ComponentActivity() {
                     VoiceCommandParser.Action.SAVE_NOTE -> saveOfflineNote(result.targetName.orEmpty(), status)
                     VoiceCommandParser.Action.SHOW_NOTES -> showOfflineNotes(status)
                     VoiceCommandParser.Action.SET_TIMER -> setDeviceTimer(result.targetValue ?: 0, status)
+                    VoiceCommandParser.Action.SET_ALARM -> setDeviceAlarm(result.targetValue ?: -1, status)
                     VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
@@ -190,6 +191,27 @@ class MainActivity : ComponentActivity() {
         }.onFailure { status("Tidak dapat membuka timer: ${it.message ?: "kesalahan perangkat"}.") }
     }
 
+    private fun setDeviceAlarm(minutesAfterMidnight: Int, status: (String) -> Unit) {
+        if (minutesAfterMidnight !in 0 until 1440) {
+            status("Waktu alarm tidak valid.")
+            return
+        }
+        val hour = minutesAfterMidnight / 60
+        val minute = minutesAfterMidnight % 60
+        val intent = Intent(AlarmClock.ACTION_SET_ALARM)
+            .putExtra(AlarmClock.EXTRA_HOUR, hour)
+            .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+            .putExtra(AlarmClock.EXTRA_MESSAGE, "Alarm Pad AI")
+            .putExtra(AlarmClock.EXTRA_SKIP_UI, false)
+        runCatching {
+            if (intent.resolveActivity(packageManager) == null) {
+                status("Aplikasi jam dengan fitur alarm tidak ditemukan.")
+            } else {
+                startActivity(intent)
+                status("Alarm disiapkan. Periksa lalu konfirmasi di aplikasi Jam.")
+            }
+        }.onFailure { status("Tidak dapat membuka alarm: ${it.message ?: "kesalahan perangkat"}.") }
+    }
     private fun saveOfflineNote(note: String, status: (String) -> Unit) {
         val clean = note.trim().take(2000)
         if (clean.isBlank()) {
