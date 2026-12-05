@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -50,6 +50,22 @@ object VoiceCommandParser {
                 if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
+
+
+        val calculation = text.removePrefix("hitung ").trim()
+            .replace(Regex("""\\btambah\\b"""), "+")
+            .replace(Regex("""\\bditambah\\b"""), "+")
+            .replace(Regex("""\\bkurang\\b"""), "-")
+            .replace(Regex("""\\bdikurangi\\b"""), "-")
+            .replace(Regex("""\\bkali\\b"""), "*")
+            .replace(Regex("""\\bdikali\\b"""), "*")
+            .replace(Regex("""\\bbagi\\b"""), "/")
+            .replace(Regex("""\\bdibagi\\b"""), "/")
+        if (text.startsWith("hitung ") && calculation.any { it.isDigit() } &&
+            calculation.any { it in "+-*/" } &&
+            calculation.matches(Regex("""[0-9\\s()+*/.,-]+"""))) {
+            return Result(Action.CALCULATE, "Menghitung secara offline.", calculation)
+        }
 
         return when {
             text in setOf("bantuan", "apa yang bisa kamu lakukan", "perintah apa saja", "fitur offline", "menu bantuan") ->
