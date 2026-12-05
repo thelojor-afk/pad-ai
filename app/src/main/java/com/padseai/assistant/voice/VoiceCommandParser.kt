@@ -49,13 +49,13 @@ object VoiceCommandParser {
                 if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
-        Regex("""^volume (\\d{1,3}) persen$""").matchEntire(text)?.let { match ->
+        Regex("""^volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
             val percent = match.groupValues[1].toIntOrNull()
             if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
             else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
 
-        Regex("""^(?:(?:atur|pasang|setel) )?alarm(?: (?:jam|pukul))? (\\d{1,2})(?::(\\d{2}))?(?: (pagi|siang|sore|malam))?$""").matchEntire(text)?.let { match ->
+        Regex("""^(?:(?:atur|pasang|setel) )?alarm(?: (?:jam|pukul))? (\d{1,2})(?::(\d{2}))?(?: (pagi|siang|sore|malam))?$""").matchEntire(text)?.let { match ->
             val rawHour = match.groupValues[1].toIntOrNull() ?: -1
             val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: -1
             val period = match.groupValues[3]
