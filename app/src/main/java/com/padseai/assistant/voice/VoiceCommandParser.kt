@@ -18,8 +18,9 @@ object VoiceCommandParser {
     fun parse(input: String): Result {
         var text = Normalizer.normalize(input.lowercase(Locale("id", "ID")), Normalizer.Form.NFD)
             .replace(Regex("""\p{Mn}+"""), "")
-            .replace(Regex("""(?<=\d),(?=\d)"""), ".")
-            .replace(Regex("[^a-z0-9. ]"), " ")
+            .replace(Regex("""(?<=\d),(?=\d)"""), "decimalpoint")
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("""(?<=\d)decimalpoint(?=\d)"""), ".")
             .replace(Regex("""\s+"""), " ")
             .trim()
 
