@@ -2,11 +2,20 @@ package com.padseai.assistant.voice
 
 import com.padseai.assistant.OfflineCalculator
 import com.padseai.assistant.OfflineDictionary
+import com.padseai.assistant.OfflineKnowledge
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class VoiceCommandParserTest {
+    @Test fun recognizesOfflineStudyQuestions() {
+        val question = VoiceCommandParser.parse("Apa itu fotosintesis")
+        assertEquals(VoiceCommandParser.Action.ASK_KNOWLEDGE, question.action)
+        assertEquals("fotosintesis", question.targetName)
+        assertEquals(true, OfflineKnowledge.answer(question.targetName.orEmpty()).contains("Fotosintesis"))
+        assertEquals(true, OfflineKnowledge.answer("mengapa langit biru").contains("hamburan Rayleigh"))
+        assertEquals(true, OfflineKnowledge.answer("topik tidak dikenal").contains("belum memiliki ringkasan"))
+    }
     @Test fun recognizesOfflineDictionaryCommands() {
         val meaning = VoiceCommandParser.parse("Apa arti rumah")
         assertEquals(VoiceCommandParser.Action.TRANSLATE, meaning.action)
