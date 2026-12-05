@@ -29,6 +29,8 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 
 - "Buka YouTube"
 - "Buka Chrome"
+- "Buka Spotify" (atau nama aplikasi lain yang terpasang)
+- "Daftar aplikasi"
 - "Buka pengaturan"
 - "Kembali"
 - "Ke layar utama"
@@ -70,7 +72,8 @@ Setelah model Whisper Indonesia diunduh satu kali, pengenalan suara berjalan di 
 - Volume: naik, turun, senyap, bunyikan.
 - Membuka aplikasi: YouTube, browser, kamera, galeri, kalkulator, Google Maps, WhatsApp, pengelola file, dan jam/alarm (bergantung aplikasi yang terpasang).
 - Pengaturan perangkat: Wi-Fi, Bluetooth, tampilan, dan suara.
-- Informasi lokal: status baterai, waktu, tanggal, dan bantuan perintah.
+- Informasi lokal: status baterai, waktu, tanggal, bantuan perintah, dan daftar aplikasi terpasang.
+- Membuka aplikasi yang terpasang dengan perintah "Buka [nama aplikasi]"; jika nama cocok dengan beberapa aplikasi, Pad AI meminta nama yang lebih spesifik.
 
 Perintah dijalankan secara lokal. Ketersediaan aplikasi tujuan dan dukungan tiap halaman Android bergantung perangkat. Aksesibilitas harus diaktifkan secara manual. Membaca layar hanya bekerja pada teks yang diekspos aplikasi ke Accessibility Service; konten gambar/video/canvas tidak dijamin terbaca.
 
