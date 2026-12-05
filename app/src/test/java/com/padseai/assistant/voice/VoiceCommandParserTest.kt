@@ -95,6 +95,22 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
     }
 
+    @Test fun recognizesOfflineUnitConversions() {
+        val parsed = VoiceCommandParser.parse("Konversi 5 km ke meter")
+        assertEquals(VoiceCommandParser.Action.CONVERT_UNITS, parsed.action)
+        assertEquals("5 km ke meter", parsed.targetName)
+        assertEquals(VoiceCommandParser.Action.CONVERT_UNITS, VoiceCommandParser.parse("Ubah 100 cm menjadi meter").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan konversi 5 km ke meter").action)
+    }
+
+    @Test fun convertsCommonUnitsOffline() {
+        assertEquals("5.0 km = 5000 meter.", com.padseai.assistant.OfflineCalculator.convert("5 km ke meter"))
+        assertEquals("100.0 cm = 1 meter.", com.padseai.assistant.OfflineCalculator.convert("100 cm menjadi meter"))
+        assertEquals("0.0 Celsius = 32 Fahrenheit.", com.padseai.assistant.OfflineCalculator.convert("0 c ke f"))
+        assertEquals("1.0 hari = 24 jam.", com.padseai.assistant.OfflineCalculator.convert("1 hari ke jam"))
+        assertEquals("Kedua satuan harus berasal dari jenis yang sama.", com.padseai.assistant.OfflineCalculator.convert("5 km ke kg"))
+    }
+
     @Test fun evaluatesMathOfflineWithOperatorPrecedence() {
         assertEquals("Hasil perhitungan: 17.", OfflineCalculator.evaluate("12 + 5"))
         assertEquals("Hasil perhitungan: 32.", OfflineCalculator.evaluate("8 * 4"))
