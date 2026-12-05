@@ -9,6 +9,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.net.URL
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -91,8 +93,11 @@ class OnlineAiClient(context: Context) {
                 throw IllegalStateException(
                     when (status) {
                         401, 403 -> "API key ditolak. Periksa kembali kunci Groq."
-                        429 -> "Batas gratis AI sedang tercapai. Tunggu beberapa saat lalu coba lagi."
+                        408 -> "Layanan AI terlalu lama merespons. Periksa internet lalu coba lagi."
+                        413 -> "Pesan terlalu besar untuk dikirim. Ringkas pesan atau mulai percakapan baru."
+                        429 -> "Batas permintaan atau kuota AI tercapai. Tunggu hingga batas gratis pulih; Pad AI tidak akan mengaktifkan layanan berbayar."
                         400 -> "Permintaan tidak diterima penyedia AI: ${detail.ifBlank { "periksa model dan pesan" }}"
+                        in 500..599 -> "Server AI sedang bermasalah (HTTP $status). Pesanmu tetap bisa dicoba lagi."
                         else -> "Layanan AI mengembalikan HTTP $status. ${detail.take(180)}"
                     }
                 )
@@ -107,6 +112,12 @@ class OnlineAiClient(context: Context) {
                 .orEmpty()
 
             answer.ifBlank { throw IllegalStateException("AI tidak mengirim jawaban. Coba lagi.") }
+        } catch (error: SocketTimeoutException) {
+            throw IllegalStateException("Koneksi AI terlalu lama. Periksa internet lalu coba lagi.", error)
+        } catch (error: UnknownHostException) {
+            throw IllegalStateException("Tidak ada koneksi internet atau server AI tidak ditemukan. Pesan belum terkirim.", error)
+        } catch (error: java.io.IOException) {
+            throw IllegalStateException("Koneksi terputus saat menghubungi AI. Periksa jaringan lalu coba lagi.", error)
         } finally {
             connection.disconnect()
         }
