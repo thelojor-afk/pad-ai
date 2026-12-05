@@ -10,10 +10,10 @@ object VoiceCommandParser {
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
-        BATTERY_STATUS, SHOW_HELP, SHOW_TIME, SHOW_DATE, UNKNOWN
+        BATTERY_STATUS, SHOW_HELP, SHOW_TIME, SHOW_DATE, LIST_APPS, OPEN_APP, UNKNOWN
     }
 
-    data class Result(val action: Action, val message: String)
+    data class Result(val action: Action, val message: String, val targetName: String? = null)
 
     fun parse(input: String): Result {
         var text = Normalizer.normalize(input.lowercase(Locale("id", "ID")), Normalizer.Form.NFD)
@@ -43,6 +43,8 @@ object VoiceCommandParser {
         return when {
             text in setOf("bantuan", "apa yang bisa kamu lakukan", "perintah apa saja", "fitur offline", "menu bantuan") ->
                 Result(Action.SHOW_HELP, "Menampilkan kemampuan offline Pad AI.")
+            text in setOf("aplikasi apa saja", "daftar aplikasi", "sebutkan aplikasi", "aplikasi terpasang", "lihat daftar aplikasi") ->
+                Result(Action.LIST_APPS, "Mencari aplikasi yang terpasang.")
             text in setOf("jam berapa", "sekarang jam berapa", "berapa waktu sekarang", "tampilkan jam") ->
                 Result(Action.SHOW_TIME, "Menampilkan waktu perangkat.")
             text in setOf("tanggal berapa", "hari ini tanggal berapa", "sekarang tanggal berapa", "tampilkan tanggal") ->
@@ -101,6 +103,14 @@ object VoiceCommandParser {
                 Result(Action.SCROLL_DOWN, "Menggulir ke bawah.")
             text in setOf("scroll atas", "scroll ke atas", "gulir atas", "gulir ke atas", "naik halaman", "geser ke atas") ->
                 Result(Action.SCROLL_UP, "Menggulir ke atas.")
+            text.matches(Regex("buka aplikasi .+")) -> {
+                val name = text.removePrefix("buka aplikasi ").trim()
+                Result(Action.OPEN_APP, "Mencari aplikasi $name.", name)
+            }
+            text.matches(Regex("buka .+")) -> {
+                val name = text.removePrefix("buka ").trim()
+                Result(Action.OPEN_APP, "Mencari aplikasi $name.", name)
+            }
             else -> Result(Action.UNKNOWN, "Perintah belum dikenali. Ucapkan “bantuan” untuk melihat kemampuan offline.")
         }
     }
