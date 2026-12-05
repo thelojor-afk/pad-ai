@@ -27,6 +27,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - Kalkulator suara offline untuk penjumlahan, pengurangan, perkalian, dan pembagian.
 - Konversi satuan offline untuk panjang, massa, volume, waktu, ukuran data, dan suhu.
 - Catatan suara offline yang disimpan lokal pada perangkat (maksimal 100 catatan, tanpa sinkronisasi cloud).
+- Timer suara yang membuka aplikasi Jam Android untuk konfirmasi (detik, menit, jam; maksimal 7 hari).
 
 ## Contoh perintah
 
@@ -41,6 +42,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - "Konversi 5 km ke meter"
 - "Catat belanja besok pagi"
 - "Baca catatan"
+- "Atur timer 5 menit"
 - "Ubah 100 cm menjadi meter"
 - "Buka pengaturan"
 - "Kembali"
@@ -81,6 +83,7 @@ Setelah model Whisper Indonesia diunduh satu kali, pengenalan suara berjalan di 
 
 - Navigasi: kembali, beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir atas/bawah.
 - Membaca teks yang terlihat di layar melalui Accessibility Service dan Android Text-to-Speech.
+- Timer: ucapkan "Atur timer 5 menit"; Pad AI membuka aplikasi Jam dan pengguna mengonfirmasi timer.
 - Catatan lokal: simpan dengan perintah "Catat ..." dan tampilkan dengan "Baca catatan"; catatan disimpan privat di perangkat.
 - Kalkulator suara offline: penjumlahan, pengurangan, perkalian, pembagian, dan persentase (misalnya "Hitung 12 tambah 5").
 - Konversi satuan offline: panjang (mm, cm, m, km, inci, kaki), massa (mg, g, kg, ton), volume (ml, liter), waktu (detik, menit, jam, hari), data (byte, KB, MB, GB), dan suhu (Celsius, Fahrenheit, Kelvin).
