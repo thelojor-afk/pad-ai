@@ -1,6 +1,6 @@
 # Offline speech engine integration
 
-Status: implementation integrated in source. Recent source checks have passed; the new CI check for the packaged `arm64-v8a` native library is pending. Real-device validation is still required.
+Status: implementation integrated in source. CI run `47457283132` passed Gradle compilation/unit tests and verified the packaged `arm64-v8a` native library. Follow-up code changes are being rechecked by CI. Real-device validation is still required.
 
 ## Implemented in the app
 
@@ -37,7 +37,7 @@ JitPack is configured in `settings.gradle.kts`. The repository CI compiles/tests
 
 ## Remaining validation
 
-1. Confirm the latest CI run passes both Gradle compilation/unit tests and the sherpa-onnx `arm64-v8a` archive inspection.
+1. Re-run CI after the latest lifecycle, accessibility, and UI responsiveness fixes; confirm compilation, unit tests, and sherpa-onnx `arm64-v8a` archive inspection pass.
 2. Test model installation, insufficient-storage handling, checksum rejection, microphone permission denial, cancellation/interruption, empty speech, and Indonesian phrases.
 3. Measure recognition latency and memory on the Redmi Pad SE.
 4. Test recognition with Wi-Fi and mobile data disabled after model installation.
