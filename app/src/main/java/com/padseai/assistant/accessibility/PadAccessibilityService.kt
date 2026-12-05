@@ -71,8 +71,7 @@ class PadAccessibilityService : AccessibilityService() {
             return
         }
         if (!ttsReady) {
-            // Do not silently discard a read request when the Indonesian voice is unavailable.
-            android.util.Log.w(TAG, "Indonesian TTS voice is unavailable; screen text was collected but cannot be spoken.")
+            Toast.makeText(this, "Suara Bahasa Indonesia belum tersedia. Pasang paket suara Indonesia di pengaturan Teks ke Ucapan.", Toast.LENGTH_LONG).show()
             return
         }
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_screen_read")
