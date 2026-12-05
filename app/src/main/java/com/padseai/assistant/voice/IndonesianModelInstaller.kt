@@ -57,10 +57,6 @@ class IndonesianModelInstaller(context: Context) {
                     "Ruang penyimpanan tidak cukup. Sediakan sekitar ${(requiredSpace / (1024L * 1024L))} MiB ruang kosong."
                 }
                 var completed = alreadyVerified
-                /*
-                    File(modelDirectory, spec.name).takeIf { it.isFile && it.length() == spec.bytes && sha256(it) == spec.sha256 }?.length() ?: 0L
-                }
-
                 for (spec in files) {
                     val destination = File(modelDirectory, spec.name)
                     if (destination.isFile && destination.length() == spec.bytes && sha256(destination) == spec.sha256) continue
