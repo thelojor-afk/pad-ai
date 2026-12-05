@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -51,6 +51,12 @@ object VoiceCommandParser {
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
 
+
+        val conversionText = text.removePrefix("konversi ").removePrefix("ubah ").trim()
+        if ((text.startsWith("konversi ") || text.startsWith("ubah ")) &&
+            Regex("""^-?\d+(?:\.\d+)?\s+[a-z]+\s+(ke|menjadi)\s+[a-z]+$""").matches(conversionText)) {
+            return Result(Action.CONVERT_UNITS, "Mengonversi satuan secara offline.", conversionText)
+        }
 
         val calculation = text.removePrefix("hitung ").trim()
             .replace(Regex("""\btambah\b"""), "+")
