@@ -1,7 +1,10 @@
 package com.padseai.assistant.ai
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -51,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.util.Locale
+import com.padseai.assistant.voice.OfflineSpeechController
 
 class OnlineChatActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,6 +70,8 @@ class OnlineChatActivity : ComponentActivity() {
 private fun OnlineChatScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val client = remember { OnlineAiClient(context) }
+    val speech = remember { OfflineSpeechController(context.applicationContext) }
+    val activity = context as? ComponentActivity
     val scope = rememberCoroutineScope()
     val conversation = remember { mutableStateListOf<ChatMessage>() }
     var draft by remember { mutableStateOf("") }
@@ -71,6 +79,8 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
     var configured by remember { mutableStateOf(client.hasApiKey()) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
+    var speechStatus by remember { mutableStateOf("Suara diproses offline di tablet.") }
+    var listening by remember { mutableStateOf(false) }
     var speakReplies by remember { mutableStateOf(true) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
@@ -78,8 +88,7 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
     DisposableEffect(context) {
         val engine = TextToSpeech(context) { result ->
             if (result == TextToSpeech.SUCCESS) {
-                val language = engineLanguage(tts = tts)
-                ttsReady = language
+                ttsReady = engineLanguage(engine)
             }
         }
         tts = engine
@@ -89,6 +98,10 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
             tts = null
             ttsReady = false
         }
+    }
+
+    DisposableEffect(speech) {
+        onDispose { speech.destroy() }
     }
 
     MaterialTheme {
@@ -212,6 +225,45 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
                     }
                 }
 
+                Text(speechStatus, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = {
+                            if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                activity?.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 702)
+                                speechStatus = "Izinkan mikrofon, lalu tekan tombol mikrofon sekali lagi."
+                            } else {
+                                listening = true
+                                speech.listen(
+                                    onText = { phrase -> activity?.runOnUiThread {
+                                        draft = phrase
+                                        speechStatus = "Teks suara siap. Periksa lalu tekan KIRIM PESAN."
+                                        listening = false
+                                    } },
+                                    onStatus = { message -> activity?.runOnUiThread {
+                                        speechStatus = message
+                                        if (message.contains("dihentikan") || message.contains("belum terdengar") ||
+                                            message.contains("gagal") || message.contains("belum dipasang") ||
+                                            message.contains("belum diberikan")) listening = false
+                                    } }
+                                )
+                            }
+                        },
+                        enabled = configured && !busy && !listening,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.Mic, contentDescription = null)
+                        Text(" BICARA")
+                    }
+                    Button(
+                        onClick = { speech.stop(); listening = false; speechStatus = "Mendengarkan dihentikan." },
+                        enabled = listening,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.Stop, contentDescription = null)
+                        Text(" STOP")
+                    }
+                }
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
@@ -252,7 +304,7 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
     }
 }
 
-private fun engineLanguage(tts: TextToSpeech?): Boolean {
-    val result = tts?.setLanguage(Locale("id", "ID")) ?: TextToSpeech.LANG_MISSING_DATA
+private fun engineLanguage(tts: TextToSpeech): Boolean {
+    val result = tts.setLanguage(Locale("id", "ID"))
     return result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
 }
