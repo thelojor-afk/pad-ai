@@ -57,7 +57,8 @@ class OfflineSpeechController(private val context: Context) {
             return
         }
 
-        executor.execute {
+        try {
+            executor.execute {
             var recorder: AudioRecord? = null
             try {
                 onStatus("Menyiapkan mesin suara lokal...")
@@ -133,6 +134,10 @@ class OfflineSpeechController(private val context: Context) {
                 audioRecord = null
                 recording.set(false)
             }
+            }
+        } catch (_: RejectedExecutionException) {
+            recording.set(false)
+            onStatus("Mesin suara sedang ditutup. Buka ulang Pad AI.")
         }
     }
 
