@@ -40,18 +40,16 @@ object VoiceCommandParser {
         } while (changed)
         text = text.removeSuffix(" dong").removeSuffix(" ya").removeSuffix(" deh").trim()
 
-        if (true) {
             Regex("""^(atur|setel|set) volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
                 val percent = match.groupValues[2].toIntOrNull()
                 if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
-            }?.let { return it }
-            Regex("""^volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
+        }?.let { return it }
+        Regex("""^volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
                 val percent = match.groupValues[1].toIntOrNull()
                 if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
-            }?.let { return it }
-        }
+        }?.let { return it }
 
         return when {
             text in setOf("bantuan", "apa yang bisa kamu lakukan", "perintah apa saja", "fitur offline", "menu bantuan") ->
