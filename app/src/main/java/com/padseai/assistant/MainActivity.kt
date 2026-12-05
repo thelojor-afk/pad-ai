@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.padseai.assistant.accessibility.PadAccessibilityService
+import com.padseai.assistant.ai.OnlineChatActivity
 import com.padseai.assistant.voice.OfflineSpeechController
 import com.padseai.assistant.voice.VoiceCommandParser
 
@@ -57,6 +58,7 @@ class MainActivity : ComponentActivity() {
                 onStopListening = { speech.stop() },
                 onAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
                 onCheckAccessibility = { isPadAccessibilityEnabled() },
+                onOpenOnlineChat = { startActivity(Intent(this, OnlineChatActivity::class.java)) },
                 onMicPermission = { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701) },
                 onDownloadModel = { progress, complete ->
                     speech.installModel(
@@ -152,6 +154,7 @@ private fun PadAiScreen(
     onStopListening: () -> Unit,
     onAccessibility: () -> Unit,
     onCheckAccessibility: () -> Boolean,
+    onOpenOnlineChat: () -> Unit,
     onMicPermission: () -> Unit,
     onDownloadModel: ((Int, String) -> Unit, (Boolean, String) -> Unit) -> Unit
 ) {
@@ -249,6 +252,15 @@ private fun PadAiScreen(
                             Icon(Icons.Default.Mic, null)
                             Spacer(Modifier.width(10.dp))
                             Text(if (listening) "HENTIKAN MIKROFON" else "MULAI BICARA", fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        }
+                    }
+                    item {
+                        Button(
+                            onClick = onOpenOnlineChat,
+                            modifier = Modifier.fillMaxWidth().height(54.dp),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("BUKA PERCAKAPAN AI ONLINE", fontWeight = FontWeight.Bold)
                         }
                     }
                     item {
