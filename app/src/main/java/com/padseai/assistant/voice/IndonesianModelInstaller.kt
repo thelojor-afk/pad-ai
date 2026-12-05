@@ -43,8 +43,21 @@ class IndonesianModelInstaller(context: Context) {
         executor.execute {
             try {
                 modelDirectory.mkdirs()
+                check(modelDirectory.isDirectory && modelDirectory.canWrite()) {
+                    "Penyimpanan model tidak dapat diakses."
+                }
                 val total = files.sumOf { it.bytes }
-                var completed = files.sumOf { spec ->
+                val alreadyVerified = files.sumOf { spec ->
+                    File(modelDirectory, spec.name)
+                        .takeIf { it.isFile && it.length() == spec.bytes && sha256(it) == spec.sha256 }
+                        ?.length() ?: 0L
+                }
+                val requiredSpace = (total - alreadyVerified) + 32L * 1024L * 1024L
+                check(modelDirectory.usableSpace >= requiredSpace) {
+                    "Ruang penyimpanan tidak cukup. Sediakan sekitar ${(requiredSpace / (1024L * 1024L))} MiB ruang kosong."
+                }
+                var completed = alreadyVerified
+                /*
                     File(modelDirectory, spec.name).takeIf { it.isFile && it.length() == spec.bytes && sha256(it) == spec.sha256 }?.length() ?: 0L
                 }
 
