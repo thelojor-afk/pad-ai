@@ -59,7 +59,11 @@ class PadAccessibilityService : AccessibilityService() {
             return
         }
         val collected = LinkedHashSet<String>()
-        collectVisibleText(root, collected)
+        try {
+            collectVisibleText(root, collected)
+        } finally {
+            root.recycle()
+        }
         val text = collected.joinToString(". ").take(3500)
         if (text.isBlank()) {
             speakStatus("Tidak ditemukan teks yang bisa dibacakan pada layar ini.")
@@ -93,7 +97,12 @@ class PadAccessibilityService : AccessibilityService() {
 
     private fun scrollWindow(forward: Boolean) {
         val root = rootInActiveWindow ?: return
-        if (scrollNode(root, forward)) return
+        val handled = try {
+            scrollNode(root, forward)
+        } finally {
+            root.recycle()
+        }
+        if (handled) return
         val path = Path().apply {
             val x = resources.displayMetrics.widthPixels / 2f
             if (forward) {
