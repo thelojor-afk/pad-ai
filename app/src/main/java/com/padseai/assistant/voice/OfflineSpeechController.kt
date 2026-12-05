@@ -11,6 +11,7 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
 import java.io.File
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 
@@ -22,6 +23,7 @@ class OfflineSpeechController(private val context: Context) {
     private val installer = IndonesianModelInstaller(context)
     private val executor = Executors.newSingleThreadExecutor()
     private val recording = AtomicBoolean(false)
+    private val destroyed = AtomicBoolean(false)
     @Volatile private var audioRecord: AudioRecord? = null
     @Volatile private var recognizer: OfflineRecognizer? = null
 
@@ -31,6 +33,10 @@ class OfflineSpeechController(private val context: Context) {
         onProgress: (Int, String) -> Unit,
         onComplete: (Result<Unit>) -> Unit
     ) {
+        if (destroyed.get()) {
+            onComplete(Result.failure(IllegalStateException("Asisten sudah ditutup.")))
+            return
+        }
         installer.install(
             onProgress = { onProgress(it.percent, it.currentFile) },
             onComplete = { result -> onComplete(result.map { Unit }) }
@@ -38,6 +44,10 @@ class OfflineSpeechController(private val context: Context) {
     }
 
     fun listen(onText: (String) -> Unit, onStatus: (String) -> Unit) {
+        if (destroyed.get()) {
+            onStatus("Asisten sedang ditutup. Buka ulang Pad AI.")
+            return
+        }
         if (!isOfflineEngineAvailable()) {
             onStatus("Model suara Indonesia belum dipasang. Buka Pengaturan lalu unduh model terlebih dahulu.")
             return
@@ -157,11 +167,21 @@ class OfflineSpeechController(private val context: Context) {
     }
 
     fun destroy() {
+        if (!destroyed.compareAndSet(false, true)) return
         stop()
-        executor.shutdownNow()
-        try { recognizer?.release() } catch (_: Exception) {}
-        recognizer = null
         installer.close()
+        // Release native recognizer only after any active decode task has left the
+        // single-thread executor, avoiding a release/decode race.
+        try {
+            executor.execute {
+                try { recognizer?.release() } catch (_: Exception) {}
+                recognizer = null
+            }
+            executor.shutdown()
+        } catch (_: RejectedExecutionException) {
+            try { recognizer?.release() } catch (_: Exception) {}
+            recognizer = null
+        }
     }
 
     companion object {
