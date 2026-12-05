@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
                     }
                     VoiceCommandParser.Action.SET_VOLUME -> setMediaVolume(result.targetValue ?: 0, status)
                     VoiceCommandParser.Action.CALCULATE -> status(OfflineCalculator.evaluate(result.targetName.orEmpty()))
+                    VoiceCommandParser.Action.TRANSLATE -> status(OfflineDictionary.lookup(result.targetName.orEmpty()))
                     VoiceCommandParser.Action.CONVERT_UNITS -> status(OfflineCalculator.convert(result.targetName.orEmpty()))
                     VoiceCommandParser.Action.SAVE_NOTE -> saveOfflineNote(result.targetName.orEmpty(), status)
                     VoiceCommandParser.Action.SHOW_NOTES -> showOfflineNotes(status)
@@ -320,7 +321,7 @@ class MainActivity : ComponentActivity() {
             .trim()
 
     private fun offlineHelpText(): String =
-        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menyimpan dan membaca catatan lokal, memasang timer dan alarm melalui aplikasi Jam setelah konfirmasi pengguna, menghitung operasi matematika dasar termasuk persentase, serta mengonversi satuan panjang, massa, volume, waktu, data, serta suhu dengan perintah suara, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menyimpan dan membaca catatan lokal, memasang timer dan alarm melalui aplikasi Jam setelah konfirmasi pengguna, menghitung operasi matematika dasar termasuk persentase, serta mengonversi satuan panjang, massa, volume, waktu, data, serta suhu dengan perintah suara, menerjemahkan kata dan frasa umum Indonesia-Inggris secara offline, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
 
     private fun setMediaVolume(percent: Int, status: (String) -> Unit) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
