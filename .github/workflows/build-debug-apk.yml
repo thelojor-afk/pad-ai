@@ -1,5 +1,6 @@
 name: Build Pad AI debug APK
 # Build is triggered by workflow changes on main or manual dispatch.
+# Keep this workflow debug-only: no release, deployment, or paid services.
 
 on:
   push:
