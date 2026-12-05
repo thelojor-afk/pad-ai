@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER, SET_ALARM, TRANSLATE,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER, SET_ALARM, TRANSLATE, ASK_KNOWLEDGE,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -114,6 +114,9 @@ object VoiceCommandParser {
             return Result(Action.CALCULATE, "Menghitung secara offline.", calculation)
         }
 
+        Regex("""^(?:apa itu|jelaskan|mengapa) (.+)$""").matchEntire(text)?.let { match ->
+            return Result(Action.ASK_KNOWLEDGE, "Mencari penjelasan di pengetahuan offline.", match.groupValues[1])
+        }
         Regex("""^(?:apa arti(?: kata)?|arti(?: kata)?|terjemahkan|translate) (.+)$""").matchEntire(text)?.let { match ->
             return Result(Action.TRANSLATE, "Mencari arti di kamus offline.", "auto:${match.groupValues[1]}")
         }
