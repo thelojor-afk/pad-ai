@@ -14,6 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import android.os.Bundle
 import android.provider.Settings
+import android.provider.AlarmClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -120,6 +121,7 @@ class MainActivity : ComponentActivity() {
                     VoiceCommandParser.Action.CONVERT_UNITS -> status(OfflineCalculator.convert(result.targetName.orEmpty()))
                     VoiceCommandParser.Action.SAVE_NOTE -> saveOfflineNote(result.targetName.orEmpty(), status)
                     VoiceCommandParser.Action.SHOW_NOTES -> showOfflineNotes(status)
+                    VoiceCommandParser.Action.SET_TIMER -> setDeviceTimer(result.targetValue ?: 0, status)
                     VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
@@ -167,6 +169,25 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }, { message -> runOnUiThread { status(message) } })
+    }
+
+    private fun setDeviceTimer(seconds: Int, status: (String) -> Unit) {
+        if (seconds !in 1..604800) {
+            status("Durasi timer tidak valid.")
+            return
+        }
+        val intent = Intent(AlarmClock.ACTION_SET_TIMER)
+            .putExtra(AlarmClock.EXTRA_LENGTH, seconds)
+            .putExtra(AlarmClock.EXTRA_MESSAGE, "Timer Pad AI")
+            .putExtra(AlarmClock.EXTRA_SKIP_UI, false)
+        runCatching {
+            if (intent.resolveActivity(packageManager) == null) {
+                status("Aplikasi jam dengan fitur timer tidak ditemukan.")
+            } else {
+                startActivity(intent)
+                status("Timer disiapkan. Periksa lalu konfirmasi di aplikasi Jam.")
+            }
+        }.onFailure { status("Tidak dapat membuka timer: ${it.message ?: "kesalahan perangkat"}.") }
     }
 
     private fun saveOfflineNote(note: String, status: (String) -> Unit) {
@@ -277,7 +298,7 @@ class MainActivity : ComponentActivity() {
             .trim()
 
     private fun offlineHelpText(): String =
-        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menyimpan dan membaca catatan lokal, menghitung operasi matematika dasar termasuk persentase, serta mengonversi satuan panjang, massa, volume, waktu, data, serta suhu dengan perintah suara, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menyimpan dan membaca catatan lokal, memasang timer melalui aplikasi Jam, menghitung operasi matematika dasar termasuk persentase, serta mengonversi satuan panjang, massa, volume, waktu, data, serta suhu dengan perintah suara, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
 
     private fun setMediaVolume(percent: Int, status: (String) -> Unit) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
