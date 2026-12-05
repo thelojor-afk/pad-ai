@@ -113,6 +113,7 @@ class MainActivity : ComponentActivity() {
                             sendBroadcast(Intent("com.padseai.assistant.EXECUTE").setPackage(packageName).putExtra("action", result.action.name))
                         }
                     }
+                    VoiceCommandParser.Action.SET_VOLUME -> setMediaVolume(result.targetValue ?: 0, status)
                     VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
@@ -239,7 +240,20 @@ class MainActivity : ComponentActivity() {
             .trim()
 
     private fun offlineHelpText(): String =
-        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+
+    private fun setMediaVolume(percent: Int, status: (String) -> Unit) {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) {
+            status("Kontrol volume media tidak tersedia.")
+            return
+        }
+        val target = ((percent.coerceIn(0, 100) / 100f) * max).toInt()
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, AudioManager.FLAG_SHOW_UI)
+        val actual = (target * 100f / max).toInt()
+        status("Volume media diatur sekitar $actual persen.")
+    }
 
     private fun adjustVolume(direction: Int) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
