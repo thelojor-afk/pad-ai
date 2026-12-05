@@ -30,6 +30,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - Timer suara yang membuka aplikasi Jam Android untuk konfirmasi (detik, menit, jam; maksimal 7 hari).
 - Alarm suara offline yang menyiapkan jam dan menit pada aplikasi Jam Android untuk dikonfirmasi pengguna.
 - Kamus offline Indonesia–Inggris/Inggris–Indonesia dengan kosakata dan frasa umum; pencarian kata yang belum tersedia memberi tahu pengguna tanpa mengakses internet.
+- Pengetahuan offline untuk pertanyaan pelajaran dasar seperti gravitasi, fotosintesis, tata surya, tubuh manusia, sains, matematika, dan komputer.
 
 ## Contoh perintah
 
@@ -51,6 +52,9 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - "Bahasa Inggris selamat pagi"
 - "Translate thank you"
 - "Bahasa Indonesia beautiful"
+- "Apa itu fotosintesis"
+- "Jelaskan gravitasi"
+- "Mengapa langit biru"
 - "Ubah 100 cm menjadi meter"
 - "Buka pengaturan"
 - "Kembali"
