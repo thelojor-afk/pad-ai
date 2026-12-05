@@ -99,6 +99,16 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
     }
 
+    @Test fun recognizesOfflineTimerCommands() {
+        val timer = VoiceCommandParser.parse("Atur timer 5 menit")
+        assertEquals(VoiceCommandParser.Action.SET_TIMER, timer.action)
+        assertEquals(300, timer.targetValue)
+        assertEquals(VoiceCommandParser.Action.SET_TIMER, VoiceCommandParser.parse("Timer 30 detik").action)
+        assertEquals(3600, VoiceCommandParser.parse("Pasang timer 1 jam").targetValue)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Timer 0 detik").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Jangan atur timer 5 menit").action)
+    }
+
     @Test fun recognizesOfflineNoteCommands() {
         val save = VoiceCommandParser.parse("Catat belanja besok pagi")
         assertEquals(VoiceCommandParser.Action.SAVE_NOTE, save.action)
