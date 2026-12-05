@@ -18,7 +18,7 @@ object OfflineCalculator {
 
     /** Converts common units locally; no network or external service is used. */
     fun convert(request: String): String {
-        val match = Regex("""^(-?\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:ke|menjadi)\\s+([a-z]+)$""")
+        val match = Regex("""^(-?\d+(?:\.\d+)?)\s+([a-z]+)\s+(?:ke|menjadi)\s+([a-z]+)$""")
             .matchEntire(request.trim().lowercase(Locale.US))
             ?: return "Format konversi belum dikenali. Contoh: konversi 5 km ke meter."
         val value = match.groupValues[1].toDoubleOrNull()
