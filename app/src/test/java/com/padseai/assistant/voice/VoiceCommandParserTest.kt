@@ -106,6 +106,8 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.SET_ALARM, VoiceCommandParser.parse("Alarm pukul 18:30").action)
         assertEquals(1110, VoiceCommandParser.parse("Alarm pukul 18:30").targetValue)
         assertEquals(0, VoiceCommandParser.parse("Pasang alarm jam 12 malam").targetValue)
+        assertEquals(720, VoiceCommandParser.parse("Pasang alarm jam 12 siang").targetValue)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Alarm pukul 18:90").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Atur alarm jam 25").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Jangan atur alarm jam 6 pagi").action)
     }
