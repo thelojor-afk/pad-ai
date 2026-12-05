@@ -30,8 +30,14 @@ class IndonesianModelInstaller(context: Context) {
         ModelFile("tiny-id-tokens.txt", 816_730L, "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126")
     )
 
-    fun isInstalled(): Boolean = files.all { file ->
-        File(modelDirectory, file.name).let { it.isFile && it.length() == file.bytes }
+    /**
+     * A model is ready only when every file has the pinned size and digest.
+     * Length-only checks can incorrectly mark a truncated or modified model as ready.
+     */
+    fun isInstalled(): Boolean = files.all { spec ->
+        File(modelDirectory, spec.name).let { file ->
+            file.isFile && file.length() == spec.bytes && runCatching { sha256(file) == spec.sha256 }.getOrDefault(false)
+        }
     }
 
     fun modelDirectoryPath(): String = modelDirectory.absolutePath
