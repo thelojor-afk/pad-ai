@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER, SET_ALARM,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER, SET_ALARM, TRANSLATE,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -114,6 +114,15 @@ object VoiceCommandParser {
             return Result(Action.CALCULATE, "Menghitung secara offline.", calculation)
         }
 
+        Regex("""^(?:apa arti(?: kata)?|arti(?: kata)?|terjemahkan|translate) (.+)$""").matchEntire(text)?.let { match ->
+            return Result(Action.TRANSLATE, "Mencari arti di kamus offline.", "auto:${match.groupValues[1]}")
+        }
+        Regex("""^bahasa inggris (?:dari )?(.+)$""").matchEntire(text)?.let { match ->
+            return Result(Action.TRANSLATE, "Menerjemahkan ke Bahasa Inggris secara offline.", "id-en:${match.groupValues[1]}")
+        }
+        Regex("""^bahasa indonesia (?:dari )?(.+)$""").matchEntire(text)?.let { match ->
+            return Result(Action.TRANSLATE, "Menerjemahkan ke Bahasa Indonesia secara offline.", "en-id:${match.groupValues[1]}")
+        }
         return when {
             text in setOf("bantuan", "apa yang bisa kamu lakukan", "perintah apa saja", "fitur offline", "menu bantuan") ->
                 Result(Action.SHOW_HELP, "Menampilkan kemampuan offline Pad AI.")
