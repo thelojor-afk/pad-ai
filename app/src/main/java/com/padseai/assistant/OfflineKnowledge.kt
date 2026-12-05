@@ -38,9 +38,9 @@ object OfflineKnowledge {
 
     private fun normalize(value: String): String =
         Normalizer.normalize(value.lowercase(Locale("id", "ID")), Normalizer.Form.NFD)
-            .replace(Regex("""\\p{Mn}+"""), "")
+            .replace(Regex("""\p{Mn}+"""), "")
             .replace(Regex("""[^a-z0-9 ]"""), " ")
-            .replace(Regex("""\\s+"""), " ")
+            .replace(Regex("""\s+"""), " ")
             .trim()
 
     fun answer(rawQuestion: String): String {
