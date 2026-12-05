@@ -67,7 +67,7 @@ object VoiceCommandParser {
                 Result(Action.OPEN_MAPS, "Membuka peta.")
             text in setOf("buka whatsapp", "buka wa", "jalankan whatsapp") ->
                 Result(Action.OPEN_WHATSAPP, "Membuka WhatsApp.")
-            text in setOf("buka file", "buka berkas", "pengelola file", "buka file manager") ->
+            text in setOf("buka file", "buka berkas", "pengelola file", "buka pengelola file", "buka file manager") ->
                 Result(Action.OPEN_FILES, "Membuka pengelola file.")
             text in setOf("buka jam", "buka alarm", "atur alarm", "jam alarm") ->
                 Result(Action.OPEN_CLOCK, "Membuka aplikasi jam.")
