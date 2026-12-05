@@ -41,4 +41,29 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("ceritakan sesuatu").action)
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("naik").action)
     }
+
+    @Test fun recognizesExpandedOfflineCommands() {
+        assertEquals(VoiceCommandParser.Action.OPEN_CAMERA, VoiceCommandParser.parse("Tolong buka kamera").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_GALLERY, VoiceCommandParser.parse("Lihat galeri").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_CALCULATOR, VoiceCommandParser.parse("Buka kalkulator").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_MAPS, VoiceCommandParser.parse("Buka Google Maps").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_WHATSAPP, VoiceCommandParser.parse("Buka WA").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_FILES, VoiceCommandParser.parse("Buka pengelola file").action)
+        assertEquals(VoiceCommandParser.Action.OPEN_CLOCK, VoiceCommandParser.parse("Buka alarm").action)
+        assertEquals(VoiceCommandParser.Action.WIFI_SETTINGS, VoiceCommandParser.parse("Pengaturan Wi-Fi").action)
+        assertEquals(VoiceCommandParser.Action.BLUETOOTH_SETTINGS, VoiceCommandParser.parse("Buka Bluetooth").action)
+        assertEquals(VoiceCommandParser.Action.DISPLAY_SETTINGS, VoiceCommandParser.parse("Pengaturan layar").action)
+        assertEquals(VoiceCommandParser.Action.SOUND_SETTINGS, VoiceCommandParser.parse("Pengaturan suara").action)
+        assertEquals(VoiceCommandParser.Action.BATTERY_STATUS, VoiceCommandParser.parse("Cek baterai").action)
+        assertEquals(VoiceCommandParser.Action.SHOW_TIME, VoiceCommandParser.parse("Sekarang jam berapa").action)
+        assertEquals(VoiceCommandParser.Action.SHOW_DATE, VoiceCommandParser.parse("Hari ini tanggal berapa").action)
+        assertEquals(VoiceCommandParser.Action.SHOW_HELP, VoiceCommandParser.parse("Apa yang bisa kamu lakukan").action)
+    }
+
+    @Test fun rejectsNegatedCommandsBeforeMatching() {
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan buka kamera").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("tolong jangan buka WhatsApp").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("batalkan buka YouTube").action)
+    }
+
 }
