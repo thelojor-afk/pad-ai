@@ -94,6 +94,8 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 20 dibagi 5").action)
         assertEquals("2.5 + 1.5", VoiceCommandParser.parse("Hitung 2,5 tambah 1,5").targetName)
         assertEquals("Hasil perhitungan: 4.", OfflineCalculator.evaluate(VoiceCommandParser.parse("Hitung 2,5 tambah 1,5").targetName.orEmpty()))
+        assertEquals("Hasil perhitungan: 30.", OfflineCalculator.evaluate(VoiceCommandParser.parse("Hitung 20 persen dari 150").targetName.orEmpty()))
+        assertEquals("Hasil perhitungan: 25.", OfflineCalculator.evaluate(VoiceCommandParser.parse("Berapa persen 20 dari 80").targetName.orEmpty()))
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
     }
 
