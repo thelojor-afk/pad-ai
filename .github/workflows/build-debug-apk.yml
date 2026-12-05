@@ -1,4 +1,5 @@
 name: Build Pad AI debug APK
+# Build is triggered by workflow changes on main or manual dispatch.
 
 on:
   push:
