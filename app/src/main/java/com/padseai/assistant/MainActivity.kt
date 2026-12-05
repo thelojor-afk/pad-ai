@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
                     }
                     VoiceCommandParser.Action.SET_VOLUME -> setMediaVolume(result.targetValue ?: 0, status)
                     VoiceCommandParser.Action.CALCULATE -> status(OfflineCalculator.evaluate(result.targetName.orEmpty()))
+                    VoiceCommandParser.Action.CONVERT_UNITS -> status(OfflineCalculator.convert(result.targetName.orEmpty()))
                     VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
