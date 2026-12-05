@@ -95,6 +95,15 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
     }
 
+    @Test fun recognizesOfflineNoteCommands() {
+        val save = VoiceCommandParser.parse("Catat belanja besok pagi")
+        assertEquals(VoiceCommandParser.Action.SAVE_NOTE, save.action)
+        assertEquals("belanja besok pagi", save.targetName)
+        assertEquals(VoiceCommandParser.Action.SHOW_NOTES, VoiceCommandParser.parse("Baca catatan").action)
+        assertEquals(VoiceCommandParser.Action.SHOW_NOTES, VoiceCommandParser.parse("Tampilkan catatan").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Jangan catat ini").action)
+    }
+
     @Test fun recognizesOfflineUnitConversions() {
         val parsed = VoiceCommandParser.parse("Konversi 5 km ke meter")
         assertEquals(VoiceCommandParser.Action.CONVERT_UNITS, parsed.action)
