@@ -10,6 +10,8 @@ import android.os.BatteryManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -116,6 +118,8 @@ class MainActivity : ComponentActivity() {
                     VoiceCommandParser.Action.SET_VOLUME -> setMediaVolume(result.targetValue ?: 0, status)
                     VoiceCommandParser.Action.CALCULATE -> status(OfflineCalculator.evaluate(result.targetName.orEmpty()))
                     VoiceCommandParser.Action.CONVERT_UNITS -> status(OfflineCalculator.convert(result.targetName.orEmpty()))
+                    VoiceCommandParser.Action.SAVE_NOTE -> saveOfflineNote(result.targetName.orEmpty(), status)
+                    VoiceCommandParser.Action.SHOW_NOTES -> showOfflineNotes(status)
                     VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
@@ -163,6 +167,37 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }, { message -> runOnUiThread { status(message) } })
+    }
+
+    private fun saveOfflineNote(note: String, status: (String) -> Unit) {
+        val clean = note.trim().take(2000)
+        if (clean.isBlank()) {
+            status("Isi catatan kosong. Ucapkan: catat lalu isi catatan.")
+            return
+        }
+        val prefs = getSharedPreferences("pad_ai_local_notes", MODE_PRIVATE)
+        val notes = runCatching { JSONArray(prefs.getString("notes", "[]")) }.getOrElse { JSONArray() }
+        notes.put(JSONObject().put("text", clean).put("createdAt", System.currentTimeMillis()))
+        while (notes.length() > 100) notes.remove(0)
+        prefs.edit().putString("notes", notes.toString()).apply()
+        status("Catatan tersimpan secara offline. Total catatan: ${notes.length()}.")
+    }
+
+    private fun showOfflineNotes(status: (String) -> Unit) {
+        val prefs = getSharedPreferences("pad_ai_local_notes", MODE_PRIVATE)
+        val notes = runCatching { JSONArray(prefs.getString("notes", "[]")) }.getOrElse { JSONArray() }
+        if (notes.length() == 0) {
+            status("Belum ada catatan. Ucapkan: catat lalu isi catatan.")
+            return
+        }
+        val start = maxOf(0, notes.length() - 10)
+        val output = (start until notes.length()).mapNotNull { index ->
+            val item = notes.optJSONObject(index) ?: return@mapNotNull null
+            val stamp = item.optLong("createdAt", 0L)
+            val date = if (stamp > 0L) SimpleDateFormat("dd/MM HH:mm", Locale("id", "ID")).format(Date(stamp)) else ""
+            "${index + 1}. [$date] ${item.optString("text")}"
+        }
+        status("Catatan tersimpan (terbaru maksimal 10):\n" + output.joinToString("\n"))
     }
 
     private fun openFirstAvailable(packages: List<String>, label: String, status: (String) -> Unit) {
@@ -242,7 +277,7 @@ class MainActivity : ComponentActivity() {
             .trim()
 
     private fun offlineHelpText(): String =
-        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menghitung operasi matematika dasar dan mengonversi satuan panjang, massa, volume, waktu, data, serta suhu dengan perintah suara, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menyimpan dan membaca catatan lokal, menghitung operasi matematika dasar dan mengonversi satuan panjang, massa, volume, waktu, data, serta suhu dengan perintah suara, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
 
     private fun setMediaVolume(percent: Int, status: (String) -> Unit) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
