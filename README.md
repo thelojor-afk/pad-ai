@@ -48,6 +48,29 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 4. Pada tab Pengaturan, tekan tombol unduh model suara Indonesia. Unduhan sekitar 146 MiB memerlukan internet dan ruang kosong tambahan.
 5. Setelah pemasangan model diverifikasi, pengenalan ucapan berlangsung lokal. Uji kembali dengan Wi-Fi dan data seluler dimatikan.
 
+## Percakapan AI online (fitur pengembangan)
+
+- Tombol **BUKA PERCAKAPAN AI ONLINE** membuka ruang chat terpisah.
+- Penyedia awal: Groq API melalui endpoint OpenAI-compatible.
+- Model awal: `openai/gpt-oss-20b`.
+- API key dimasukkan langsung di aplikasi dan dienkripsi memakai Android Keystore.
+- Hanya teks percakapan yang dikirim ke penyedia AI. Audio mikrofon untuk Whisper offline tidak dikirim.
+- Riwayat konteks dibatasi pada 20 pesan terakhir; percakapan belum disimpan permanen.
+- Balasan dapat dibacakan dengan Android Text-to-Speech jika suara Bahasa Indonesia tersedia.
+- Pengaturan API key belum diisi otomatis. Pengguna harus membuat key sendiri di https://console.groq.com/keys.
+- Gunakan akun Free saja. Jangan menambahkan metode pembayaran atau meningkatkan ke paket berbayar. Jika kuota gratis habis, aplikasi menampilkan pesan batas kuota dan tidak melakukan upgrade otomatis.
+- Jangan mengirim kata sandi, API key lain, atau data pribadi sensitif melalui chat online.
+
+## Persiapan AI online
+
+1. Buat API key pada dashboard Groq: https://console.groq.com/keys.
+2. Pastikan akun tetap pada Free tier dan jangan menambahkan metode pembayaran.
+3. Buka Pad AI → **BUKA PERCAKAPAN AI ONLINE**.
+4. Tempel API key ke kolom yang tersedia lalu simpan.
+5. Mulai percakapan. Koneksi internet diperlukan untuk jawaban AI online.
+
+Groq menerapkan batas penggunaan per model dan dapat mengembalikan HTTP 429 ketika kuota/rate limit tercapai. Batas akun dapat berubah; periksa halaman Limits di dashboard. Dokumentasi: https://console.groq.com/docs/rate-limits.
+
 ## Batasan yang belum tervalidasi
 
 - Kelulusan CI memvalidasi kompilasi kode sumber, unit test, dan keberadaan library native ARM64 di dependency; ini bukan bukti bahwa semua fungsi telah berjalan di Redmi Pad SE.
