@@ -14,7 +14,7 @@ import java.util.Locale
 
 class PadAccessibilityService : AccessibilityService() {
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
+    @Volatile private var ttsReady = false
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -64,13 +64,14 @@ class PadAccessibilityService : AccessibilityService() {
         } finally {
             root.recycle()
         }
-        val text = collected.joinToString(". ").take(3500)
+        val text = collected.joinToString(". ").take(MAX_SCREEN_TEXT_CHARS)
         if (text.isBlank()) {
             speakStatus("Tidak ditemukan teks yang bisa dibacakan pada layar ini.")
             return
         }
         if (!ttsReady) {
-            speakStatus("Suara Bahasa Indonesia belum tersedia. Pasang atau aktifkan suara Indonesia di pengaturan teks ke ucapan Android.")
+            // Do not silently discard a read request when the Indonesian voice is unavailable.
+            android.util.Log.w(TAG, "Indonesian TTS voice is unavailable; screen text was collected but cannot be spoken.")
             return
         }
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_screen_read")
@@ -78,21 +79,24 @@ class PadAccessibilityService : AccessibilityService() {
 
     private fun collectVisibleText(node: AccessibilityNodeInfo, output: MutableSet<String>) {
         if (node.isVisibleToUser) {
-            val value = node.text?.toString()?.trim().orEmpty()
-            if (value.isNotEmpty() && value.length <= 500) output.add(value)
-            val description = node.contentDescription?.toString()?.trim().orEmpty()
-            if (description.isNotEmpty() && description.length <= 500) output.add(description)
+            node.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_NODE_TEXT_CHARS }?.let(output::add)
+            node.contentDescription?.toString()?.trim()
+                ?.takeIf { it.isNotEmpty() && it.length <= MAX_NODE_TEXT_CHARS }?.let(output::add)
         }
         for (index in 0 until node.childCount) {
+            if (output.sumOf { it.length } >= MAX_SCREEN_TEXT_CHARS) return
             val child = node.getChild(index) ?: continue
-            collectVisibleText(child, output)
-            child.recycle()
-            if (output.sumOf { it.length } >= 3500) return
+            try {
+                collectVisibleText(child, output)
+            } finally {
+                child.recycle()
+            }
         }
     }
 
     private fun speakStatus(message: String) {
         if (ttsReady) tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_status")
+        else android.util.Log.i(TAG, message)
     }
 
     private fun scrollWindow(forward: Boolean) {
@@ -125,8 +129,11 @@ class PadAccessibilityService : AccessibilityService() {
         }
         for (index in 0 until node.childCount) {
             val child = node.getChild(index) ?: continue
-            val done = scrollNode(child, forward)
-            child.recycle()
+            val done = try {
+                scrollNode(child, forward)
+            } finally {
+                child.recycle()
+            }
             if (done) return true
         }
         return false
@@ -138,6 +145,14 @@ class PadAccessibilityService : AccessibilityService() {
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
         tts?.stop()
         tts?.shutdown()
+        tts = null
+        ttsReady = false
         super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "PadAccessibility"
+        private const val MAX_SCREEN_TEXT_CHARS = 3500
+        private const val MAX_NODE_TEXT_CHARS = 500
     }
 }
