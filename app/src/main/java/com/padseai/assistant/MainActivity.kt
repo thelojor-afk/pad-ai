@@ -6,6 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.os.BatteryManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -116,11 +120,78 @@ class MainActivity : ComponentActivity() {
                     VoiceCommandParser.Action.OPEN_YOUTUBE -> openApp("com.google.android.youtube", "YouTube", status)
                     VoiceCommandParser.Action.OPEN_BROWSER -> openBrowser(status)
                     VoiceCommandParser.Action.OPEN_SETTINGS -> startActivity(Intent(Settings.ACTION_SETTINGS))
+                    VoiceCommandParser.Action.OPEN_CAMERA -> openFirstAvailable(
+                        listOf("com.android.camera2", "com.google.android.GoogleCamera", "org.lineageos.snap", "com.miui.camera"),
+                        "Kamera", status
+                    )
+                    VoiceCommandParser.Action.OPEN_GALLERY -> openFirstAvailable(
+                        listOf("com.google.android.apps.photos", "com.miui.gallery", "com.android.gallery3d", "com.google.android.gallery3d"),
+                        "Galeri", status
+                    )
+                    VoiceCommandParser.Action.OPEN_CALCULATOR -> openFirstAvailable(
+                        listOf("com.google.android.calculator", "com.miui.calculator", "com.android.calculator2"),
+                        "Kalkulator", status
+                    )
+                    VoiceCommandParser.Action.OPEN_MAPS -> openFirstAvailable(
+                        listOf("com.google.android.apps.maps"), "Google Maps", status
+                    )
+                    VoiceCommandParser.Action.OPEN_WHATSAPP -> openFirstAvailable(
+                        listOf("com.whatsapp"), "WhatsApp", status
+                    )
+                    VoiceCommandParser.Action.OPEN_FILES -> openFirstAvailable(
+                        listOf("com.google.android.documentsui", "com.mi.android.globalFileexplorer", "com.android.documentsui"),
+                        "Pengelola file", status
+                    )
+                    VoiceCommandParser.Action.OPEN_CLOCK -> openFirstAvailable(
+                        listOf("com.google.android.deskclock", "com.android.deskclock", "com.miui.clock"),
+                        "Jam", status
+                    )
+                    VoiceCommandParser.Action.WIFI_SETTINGS -> openSystemSettings(Settings.ACTION_WIFI_SETTINGS, status)
+                    VoiceCommandParser.Action.BLUETOOTH_SETTINGS -> openSystemSettings(Settings.ACTION_BLUETOOTH_SETTINGS, status)
+                    VoiceCommandParser.Action.DISPLAY_SETTINGS -> openSystemSettings(Settings.ACTION_DISPLAY_SETTINGS, status)
+                    VoiceCommandParser.Action.SOUND_SETTINGS -> openSystemSettings(Settings.ACTION_SOUND_SETTINGS, status)
+                    VoiceCommandParser.Action.BATTERY_STATUS -> status(readBatteryStatus())
+                    VoiceCommandParser.Action.SHOW_TIME -> status("Waktu perangkat: " + SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date()))
+                    VoiceCommandParser.Action.SHOW_DATE -> status("Tanggal perangkat: " + SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(Date()))
+                    VoiceCommandParser.Action.SHOW_HELP -> status(offlineHelpText())
                     VoiceCommandParser.Action.UNKNOWN -> Unit
                 }
             }
         }, { message -> runOnUiThread { status(message) } })
     }
+
+    private fun openFirstAvailable(packages: List<String>, label: String, status: (String) -> Unit) {
+        for (packageId in packages) {
+            val launch = packageManager.getLaunchIntentForPackage(packageId)
+            if (launch != null) {
+                startActivity(launch)
+                return
+            }
+        }
+        status("Aplikasi $label tidak ditemukan. Pastikan aplikasi sudah terpasang.")
+    }
+
+    private fun openSystemSettings(action: String, status: (String) -> Unit) {
+        runCatching { startActivity(Intent(action)) }
+            .onFailure { status("Pengaturan tersebut tidak tersedia pada perangkat ini.") }
+    }
+
+    private fun readBatteryStatus(): String {
+        val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?: return "Informasi baterai tidak tersedia."
+        val level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        val percent = if (level >= 0 && scale > 0) (level * 100) / scale else -1
+        val plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val temperature = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)
+        if (percent < 0) return "Persentase baterai tidak dapat dibaca."
+        val charging = if (plugged) "sedang diisi" else "tidak sedang diisi"
+        val tempText = if (temperature >= 0) ", suhu sekitar ${temperature / 10.0}°C" else ""
+        return "Baterai tersisa $percent persen, $charging$tempText."
+    }
+
+    private fun offlineHelpText(): String =
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume, buka YouTube dan browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
 
     private fun adjustVolume(direction: Int) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
