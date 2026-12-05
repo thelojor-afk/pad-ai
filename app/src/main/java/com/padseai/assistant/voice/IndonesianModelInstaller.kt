@@ -8,6 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Downloads the Indonesian Whisper model into app-private storage.
@@ -16,6 +17,9 @@ import java.util.concurrent.Executors
 class IndonesianModelInstaller(context: Context) {
     private val appContext = context.applicationContext
     private val executor = Executors.newSingleThreadExecutor()
+    private val installInProgress = AtomicBoolean(false)
+    private val closed = AtomicBoolean(false)
+    @Volatile private var activeConnection: HttpURLConnection? = null
     private val modelDirectory = File(appContext.filesDir, "speech-models/whisper-tiny-id")
 
     data class Progress(val downloadedBytes: Long, val totalBytes: Long, val currentFile: String) {
@@ -46,8 +50,18 @@ class IndonesianModelInstaller(context: Context) {
         onProgress: (Progress) -> Unit,
         onComplete: (Result<String>) -> Unit
     ) {
-        executor.execute {
+        if (closed.get()) {
+            onComplete(Result.failure(IllegalStateException("Pemasang model sudah ditutup.")))
+            return
+        }
+        if (!installInProgress.compareAndSet(false, true)) {
+            onComplete(Result.failure(IllegalStateException("Unduhan model sedang berlangsung.")))
+            return
+        }
+        try {
+            executor.execute {
             try {
+                check(!closed.get()) { "Unduhan model dibatalkan." }
                 modelDirectory.mkdirs()
                 check(modelDirectory.isDirectory && modelDirectory.canWrite()) {
                     "Penyimpanan model tidak dapat diakses."
@@ -64,6 +78,7 @@ class IndonesianModelInstaller(context: Context) {
                 }
                 var completed = alreadyVerified
                 for (spec in files) {
+                    check(!closed.get()) { "Unduhan model dibatalkan." }
                     val destination = File(modelDirectory, spec.name)
                     if (destination.isFile && destination.length() == spec.bytes && sha256(destination) == spec.sha256) continue
 
@@ -75,7 +90,9 @@ class IndonesianModelInstaller(context: Context) {
                         instanceFollowRedirects = true
                         requestMethod = "GET"
                     }
+                    activeConnection = connection
                     try {
+                        check(!closed.get()) { "Unduhan model dibatalkan." }
                         connection.connect()
                         check(connection.responseCode == HttpURLConnection.HTTP_OK) {
                             "Server model mengembalikan HTTP ${connection.responseCode}"
@@ -86,6 +103,7 @@ class IndonesianModelInstaller(context: Context) {
                                 var count: Int
                                 var fileBytes = 0L
                                 while (input.read(buffer).also { count = it } != -1) {
+                                    check(!closed.get()) { "Unduhan model dibatalkan." }
                                     output.write(buffer, 0, count)
                                     fileBytes += count
                                     onProgress(Progress(completed + fileBytes, total, spec.name))
@@ -96,19 +114,28 @@ class IndonesianModelInstaller(context: Context) {
                         }
                     } finally {
                         connection.disconnect()
+                        if (activeConnection === connection) activeConnection = null
                     }
 
+                    check(!closed.get()) { "Unduhan model dibatalkan." }
                     check(sha256(temporary) == spec.sha256) { "Pemeriksaan SHA-256 ${spec.name} gagal." }
                     if (destination.exists()) check(destination.delete()) { "Tidak bisa mengganti file model lama." }
                     check(temporary.renameTo(destination)) { "Tidak bisa memasang ${spec.name}." }
                     completed += spec.bytes
                 }
 
+                check(!closed.get()) { "Unduhan model dibatalkan." }
                 check(isInstalled()) { "Pemeriksaan akhir model gagal." }
                 onComplete(Result.success(modelDirectory.absolutePath))
             } catch (error: Exception) {
                 onComplete(Result.failure(error))
+            } finally {
+                installInProgress.set(false)
             }
+            }
+        } catch (error: Exception) {
+            installInProgress.set(false)
+            onComplete(Result.failure(error))
         }
     }
 
@@ -123,6 +150,8 @@ class IndonesianModelInstaller(context: Context) {
     }
 
     fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        activeConnection?.disconnect()
         executor.shutdownNow()
     }
 
