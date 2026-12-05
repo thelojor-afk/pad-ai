@@ -6,7 +6,11 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS, UNKNOWN
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE,
+        OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
+        OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
+        WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
+        BATTERY_STATUS, SHOW_HELP, SHOW_TIME, SHOW_DATE, UNKNOWN
     }
 
     data class Result(val action: Action, val message: String)
@@ -18,10 +22,15 @@ object VoiceCommandParser {
             .replace(Regex("""\s+"""), " ")
             .trim()
 
+        // Never execute a command if the user explicitly negates it.
+        if (Regex("""(^| )(jangan|tidak|nggak|enggak|bukan|batalkan|urungkan)( |$)""").containsMatchIn(text)) {
+            return Result(Action.UNKNOWN, "Perintah dibatalkan atau mengandung penolakan.")
+        }
+
         var changed: Boolean
         do {
             changed = false
-            for (prefix in listOf("tolong ", "silakan ", "coba ", "mohon ")) {
+            for (prefix in listOf("tolong ", "silakan ", "coba ", "mohon ", "bisa ", " tolong ")) {
                 if (text.startsWith(prefix)) {
                     text = text.removePrefix(prefix).trim()
                     changed = true
@@ -29,19 +38,49 @@ object VoiceCommandParser {
                 }
             }
         } while (changed)
-        text = text.removeSuffix(" dong").removeSuffix(" ya").trim()
+        text = text.removeSuffix(" dong").removeSuffix(" ya").removeSuffix(" deh").trim()
 
         return when {
-            text in setOf("bacakan layar", "bacakan isi layar", "baca layar", "baca isi layar", "bacakan halaman") ->
+            text in setOf("bantuan", "apa yang bisa kamu lakukan", "perintah apa saja", "fitur offline", "menu bantuan") ->
+                Result(Action.SHOW_HELP, "Menampilkan kemampuan offline Pad AI.")
+            text in setOf("jam berapa", "sekarang jam berapa", "berapa waktu sekarang", "tampilkan jam") ->
+                Result(Action.SHOW_TIME, "Menampilkan waktu perangkat.")
+            text in setOf("tanggal berapa", "hari ini tanggal berapa", "sekarang tanggal berapa", "tampilkan tanggal") ->
+                Result(Action.SHOW_DATE, "Menampilkan tanggal perangkat.")
+            text in setOf("cek baterai", "berapa baterai", "status baterai", "sisa baterai berapa", "berapa persen baterai") ->
+                Result(Action.BATTERY_STATUS, "Memeriksa baterai perangkat.")
+            text in setOf("bacakan layar", "bacakan isi layar", "baca layar", "baca isi layar", "bacakan halaman", "bacakan tulisan ini") ->
                 Result(Action.READ_SCREEN, "Membacakan teks yang terlihat di layar.")
-            text.matches(Regex("(buka|jalankan|putar) (youtube|video)")) ->
+            text.matches(Regex("(buka|jalankan|putar|mainkan) (youtube|video)")) ->
                 Result(Action.OPEN_YOUTUBE, "Membuka YouTube.")
-            text.matches(Regex("(buka|jalankan) (browser|chrome|internet)")) ->
+            text.matches(Regex("(buka|jalankan) (browser|chrome|internet|peramban)")) ->
                 Result(Action.OPEN_BROWSER, "Membuka browser.")
-            text == "buka pengaturan cepat" || text == "tampilkan pengaturan cepat" || text == "quick settings" ->
-                Result(Action.QUICK_SETTINGS, "Membuka pengaturan cepat.")
-            text == "buka pengaturan" || text == "buka setelan" || text == "buka setting" ->
+            text in setOf("buka pengaturan", "buka setelan", "buka setting", "pengaturan perangkat") ->
                 Result(Action.OPEN_SETTINGS, "Membuka pengaturan.")
+            text in setOf("buka kamera", "jalankan kamera", "ambil foto", "aktifkan kamera") ->
+                Result(Action.OPEN_CAMERA, "Membuka kamera.")
+            text in setOf("buka galeri", "lihat foto", "buka foto", "tampilkan galeri", "lihat galeri") ->
+                Result(Action.OPEN_GALLERY, "Membuka galeri.")
+            text in setOf("buka kalkulator", "hitung", "jalankan kalkulator") ->
+                Result(Action.OPEN_CALCULATOR, "Membuka kalkulator.")
+            text in setOf("buka maps", "buka google maps", "buka peta", "tampilkan peta") ->
+                Result(Action.OPEN_MAPS, "Membuka peta.")
+            text in setOf("buka whatsapp", "buka wa", "jalankan whatsapp") ->
+                Result(Action.OPEN_WHATSAPP, "Membuka WhatsApp.")
+            text in setOf("buka file", "buka berkas", "pengelola file", "buka file manager") ->
+                Result(Action.OPEN_FILES, "Membuka pengelola file.")
+            text in setOf("buka jam", "buka alarm", "atur alarm", "jam alarm") ->
+                Result(Action.OPEN_CLOCK, "Membuka aplikasi jam.")
+            text in setOf("wifi", "pengaturan wifi", "buka wifi", "atur wifi") ->
+                Result(Action.WIFI_SETTINGS, "Membuka pengaturan Wi-Fi.")
+            text in setOf("bluetooth", "pengaturan bluetooth", "buka bluetooth", "atur bluetooth") ->
+                Result(Action.BLUETOOTH_SETTINGS, "Membuka pengaturan Bluetooth.")
+            text in setOf("pengaturan layar", "atur kecerahan", "pengaturan tampilan", "buka tampilan") ->
+                Result(Action.DISPLAY_SETTINGS, "Membuka pengaturan tampilan.")
+            text in setOf("pengaturan suara", "atur suara", "pengaturan audio") ->
+                Result(Action.SOUND_SETTINGS, "Membuka pengaturan suara.")
+            text in setOf("buka pengaturan cepat", "tampilkan pengaturan cepat", "quick settings") ->
+                Result(Action.QUICK_SETTINGS, "Membuka pengaturan cepat.")
             text in setOf("naikkan volume", "besarkan volume", "keraskan suara", "volume naik", "volume tambah", "naikkan suara", "besarkan suara") ->
                 Result(Action.VOLUME_UP, "Menaikkan volume.")
             text in setOf("turunkan volume", "kecilkan volume", "pelankan suara", "volume turun", "volume kurang", "kecilkan suara", "pelankan volume") ->
@@ -50,19 +89,19 @@ object VoiceCommandParser {
                 Result(Action.MUTE, "Mengaktifkan senyap.")
             text in setOf("bunyikan", "hidupkan suara", "aktifkan suara", "nyalakan suara", "unmute") ->
                 Result(Action.UNMUTE, "Mengaktifkan suara kembali.")
-            text in setOf("buka notifikasi", "tampilkan notifikasi", "buka pemberitahuan") ->
+            text in setOf("buka notifikasi", "tampilkan notifikasi", "buka pemberitahuan", "lihat notifikasi") ->
                 Result(Action.NOTIFICATIONS, "Membuka panel notifikasi.")
-            text in setOf("tampilkan aplikasi terakhir", "buka aplikasi terakhir", "aplikasi terakhir", "recent apps") ->
+            text in setOf("tampilkan aplikasi terakhir", "buka aplikasi terakhir", "aplikasi terakhir", "recent apps", "aplikasi sebelumnya") ->
                 Result(Action.RECENTS, "Menampilkan aplikasi terbaru.")
-            text in setOf("kembali", "mundur", "balik", "kembali satu langkah") ->
+            text in setOf("kembali", "mundur", "balik", "kembali satu langkah", "tutup halaman ini") ->
                 Result(Action.BACK, "Kembali satu langkah.")
-            text in setOf("ke layar utama", "layar utama", "beranda", "ke home", "pulang") ->
+            text in setOf("ke layar utama", "layar utama", "beranda", "ke home", "pulang", "kembali ke home") ->
                 Result(Action.HOME, "Kembali ke layar utama.")
-            text in setOf("scroll bawah", "scroll ke bawah", "gulir bawah", "gulir ke bawah", "turun halaman") ->
+            text in setOf("scroll bawah", "scroll ke bawah", "gulir bawah", "gulir ke bawah", "turun halaman", "geser ke bawah") ->
                 Result(Action.SCROLL_DOWN, "Menggulir ke bawah.")
-            text in setOf("scroll atas", "scroll ke atas", "gulir atas", "gulir ke atas", "naik halaman") ->
+            text in setOf("scroll atas", "scroll ke atas", "gulir atas", "gulir ke atas", "naik halaman", "geser ke atas") ->
                 Result(Action.SCROLL_UP, "Menggulir ke atas.")
-            else -> Result(Action.UNKNOWN, "Perintah belum dikenali. Coba ucapkan perintah yang tersedia.")
+            else -> Result(Action.UNKNOWN, "Perintah belum dikenali. Ucapkan “bantuan” untuk melihat kemampuan offline.")
         }
     }
 }
