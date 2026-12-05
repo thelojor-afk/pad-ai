@@ -361,7 +361,11 @@ private fun PadAiScreen(
                             listOf(
                                 "Buka YouTube", "Buka pengaturan", "Kembali", "Ke layar utama",
                                 "Tampilkan aplikasi terakhir", "Buka notifikasi", "Buka pengaturan cepat",
-                                "Gulir ke bawah", "Bacakan layar", "Besarkan volume", "Senyapkan", "Bunyikan"
+                                "Gulir ke bawah", "Bacakan layar", "Besarkan volume", "Senyapkan", "Bunyikan",
+                                "Buka kamera", "Buka galeri", "Buka kalkulator", "Buka WhatsApp",
+                                "Buka Google Maps", "Buka pengelola file", "Buka alarm",
+                                "Pengaturan Wi-Fi", "Pengaturan Bluetooth", "Pengaturan layar",
+                                "Cek baterai", "Sekarang jam berapa", "Hari ini tanggal berapa", "Bantuan"
                             ).forEach { phrase ->
                                 Surface(color = Panel, shape = RoundedCornerShape(13.dp), modifier = Modifier.fillMaxWidth()) {
                                     Text("“$phrase”", Modifier.padding(horizontal = 14.dp, vertical = 12.dp), color = Color.White, fontSize = 14.sp)
