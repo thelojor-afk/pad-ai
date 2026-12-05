@@ -6,7 +6,7 @@ import java.util.Locale
 object VoiceCommandParser {
     enum class Action {
         BACK, HOME, RECENTS, NOTIFICATIONS, QUICK_SETTINGS, SCROLL_DOWN, SCROLL_UP,
-        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER,
+        READ_SCREEN, VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, CALCULATE, CONVERT_UNITS, SAVE_NOTE, SHOW_NOTES, SET_TIMER, SET_ALARM,
         OPEN_YOUTUBE, OPEN_BROWSER, OPEN_SETTINGS,
         OPEN_CAMERA, OPEN_GALLERY, OPEN_CALCULATOR, OPEN_MAPS, OPEN_WHATSAPP, OPEN_FILES, OPEN_CLOCK,
         WIFI_SETTINGS, BLUETOOTH_SETTINGS, DISPLAY_SETTINGS, SOUND_SETTINGS,
@@ -19,8 +19,10 @@ object VoiceCommandParser {
         var text = Normalizer.normalize(input.lowercase(Locale("id", "ID")), Normalizer.Form.NFD)
             .replace(Regex("""\p{Mn}+"""), "")
             .replace(Regex("""(?<=\d),(?=\d)"""), "decimalpoint")
+            .replace(Regex("""(?<=\d):(?=\d)"""), "timecolon")
             .replace(Regex("[^a-z0-9 ]"), " ")
             .replace(Regex("""(?<=\d)decimalpoint(?=\d)"""), ".")
+            .replace(Regex("""(?<=\d)timecolon(?=\d)"""), ":")
             .replace(Regex("""\s+"""), " ")
             .trim()
 
@@ -49,7 +51,21 @@ object VoiceCommandParser {
         }?.let { return it }
         Regex("""^volume (\d{1,3}) persen$""").matchEntire(text)?.let { match ->
                 val percent = match.groupValues[1].toIntOrNull()
-                if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", targetValue = percent)
+                if (percent != null && percent in 0..100) Result(Action.SET_VOLUME, "Mengatur volume media ke $percent persen.", target        Regex("""^(?:(?:atur|pasang|setel) )?alarm(?: (?:jam|pukul))? (\d{1,2})(?::(\d{2}))?(?: (pagi|siang|sore|malam))?$""").matchEntire(text)?.let { match ->
+            val rawHour = match.groupValues[1].toIntOrNull() ?: -1
+            val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: -1
+            val period = match.groupValues[3]
+            val validHour = if (period.isBlank()) rawHour in 0..23 else rawHour in 1..12
+            if (!validHour || minute !in 0..59) return Result(Action.UNKNOWN, "Waktu alarm tidak valid. Contoh: atur alarm jam 6 pagi atau alarm pukul 18:30.")
+            val hour = when (period) {
+                "pagi" -> if (rawHour == 12) 0 else rawHour
+                "siang", "sore", "malam" -> if (rawHour == 12) 12 else rawHour + 12
+                else -> rawHour
+            }
+            val displayTime = String.format(Locale.US, "%02d:%02d", hour, minute)
+            return Result(Action.SET_ALARM, "Menyiapkan alarm pada $displayTime.", targetValue = hour * 60 + minute)
+        }
+Value = percent)
                 else Result(Action.UNKNOWN, "Persentase volume harus antara 0 dan 100.")
         }?.let { return it }
 
