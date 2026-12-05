@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -41,14 +43,16 @@ private val Warning = Color(0xFFFFC477)
 
 class MainActivity : ComponentActivity() {
     private lateinit var speech: OfflineSpeechController
+    private var accessibilityEnabledState by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         speech = OfflineSpeechController(this)
+        accessibilityEnabledState = isPadAccessibilityEnabled()
         setContent {
             PadAiScreen(
-                offlineSpeechAvailable = speech.isOfflineEngineAvailable(),
-                accessibilityEnabled = isPadAccessibilityEnabled(),
+                checkOfflineSpeechAvailable = { speech.isOfflineEngineAvailable() },
+                accessibilityEnabled = accessibilityEnabledState,
                 onListen = { callback -> listen(callback) },
                 onStopListening = { speech.stop() },
                 onAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
@@ -64,6 +68,11 @@ class MainActivity : ComponentActivity() {
                 }
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        accessibilityEnabledState = isPadAccessibilityEnabled()
     }
 
     private fun isPadAccessibilityEnabled(): Boolean {
@@ -137,7 +146,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun PadAiScreen(
-    offlineSpeechAvailable: Boolean,
+    checkOfflineSpeechAvailable: () -> Boolean,
     accessibilityEnabled: Boolean,
     onListen: ((String) -> Unit) -> Unit,
     onStopListening: () -> Unit,
@@ -150,8 +159,16 @@ private fun PadAiScreen(
     var listening by remember { mutableStateOf(false) }
     var accessEnabled by remember { mutableStateOf(accessibilityEnabled) }
     var tab by remember { mutableIntStateOf(0) }
-    var modelReady by remember { mutableStateOf(offlineSpeechAvailable) }
+    var modelReady by remember { mutableStateOf(false) }
+    var modelChecking by remember { mutableStateOf(true) }
     var downloadBusy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        modelReady = runCatching {
+            withContext(Dispatchers.IO) { checkOfflineSpeechAvailable() }
+        }.getOrDefault(false)
+        modelChecking = false
+    }
     var downloadPercent by remember { mutableIntStateOf(0) }
     var downloadStatus by remember { mutableStateOf("") }
 
@@ -215,8 +232,9 @@ private fun PadAiScreen(
                                     listening = true
                                     onListen {
                                         status = it
-                                        listening = it.startsWith("Mendengarkan") ||
-                                            it.startsWith("Suara terdeteksi") || it.startsWith("Memproses suara")
+                                        listening = it.startsWith("Menyiapkan mesin suara") ||
+                                            it.startsWith("Mendengarkan") || it.startsWith("Suara terdeteksi") ||
+                                            it.startsWith("Memproses suara")
                                     }
                                 }
                             },
@@ -245,7 +263,9 @@ private fun PadAiScreen(
                                     Spacer(Modifier.width(8.dp))
                                     Text(if (accessEnabled) "Kontrol layar aktif" else "Kontrol layar belum diaktifkan", color = if (accessEnabled) Mint else Warning, fontSize = 12.sp)
                                 }
-                                if (!modelReady) {
+                                if (modelChecking) {
+                                    Text("Sedang memeriksa model suara di penyimpanan...", color = Muted, fontSize = 12.sp)
+                                } else if (!modelReady) {
                                     Text("Model suara Indonesia belum dipasang. Buka Pengaturan untuk mengunduhnya satu kali.", color = Warning, fontSize = 12.sp)
                                 }
                             }
@@ -306,7 +326,7 @@ private fun PadAiScreen(
                                     Text(downloadStatus, color = if (modelReady) Mint else Warning, fontSize = 12.sp)
                                 }
                                 Button(
-                                    enabled = !downloadBusy && !modelReady,
+                                    enabled = !downloadBusy && !modelReady && !modelChecking,
                                     onClick = {
                                         downloadBusy = true
                                         downloadPercent = 0
@@ -326,7 +346,7 @@ private fun PadAiScreen(
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(if (modelReady) "MODEL SUDAH TERPASANG" else if (downloadBusy) "SEDANG MENGUNDUH..." else "UNDUH MODEL SUARA")
+                                    Text(if (modelChecking) "MEMERIKSA MODEL..." else if (modelReady) "MODEL SUDAH TERPASANG" else if (downloadBusy) "SEDANG MENGUNDUH..." else "UNDUH MODEL SUARA")
                                 }
                             }
                         }
