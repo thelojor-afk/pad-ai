@@ -25,6 +25,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - Membaca teks yang tersedia pada pohon Accessibility.
 - Kontrol volume, senyap, aktifkan suara kembali, dan atur volume media dalam persentase.
 - Kalkulator suara offline untuk penjumlahan, pengurangan, perkalian, dan pembagian.
+- Konversi satuan offline untuk panjang, massa, volume, waktu, ukuran data, dan suhu.
 
 ## Contoh perintah
 
@@ -34,6 +35,8 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - "Daftar aplikasi"
 - "Atur volume 50 persen"
 - "Hitung 12 tambah 5"
+- "Konversi 5 km ke meter"
+- "Ubah 100 cm menjadi meter"
 - "Buka pengaturan"
 - "Kembali"
 - "Ke layar utama"
@@ -61,6 +64,7 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - API key dimasukkan langsung di aplikasi dan dienkripsi memakai Android Keystore.
 - Hanya teks percakapan yang dikirim ke penyedia AI. Audio mikrofon untuk Whisper offline tidak dikirim.
 - Riwayat konteks dibatasi pada 20 pesan terakhir; percakapan belum disimpan permanen.
+- Input suara tersedia melalui tombol BICARA; pengenalan Whisper tetap dilakukan lokal, teks dapat diperiksa sebelum dikirim.
 - Balasan dapat dibacakan dengan Android Text-to-Speech jika suara Bahasa Indonesia tersedia.
 - Pengaturan API key belum diisi otomatis. Pengguna harus membuat key sendiri di https://console.groq.com/keys.
 - Gunakan akun Free saja. Jangan menambahkan metode pembayaran atau meningkatkan ke paket berbayar. Jika kuota gratis habis, aplikasi menampilkan pesan batas kuota dan tidak melakukan upgrade otomatis.
@@ -73,6 +77,7 @@ Setelah model Whisper Indonesia diunduh satu kali, pengenalan suara berjalan di 
 - Navigasi: kembali, beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir atas/bawah.
 - Membaca teks yang terlihat di layar melalui Accessibility Service dan Android Text-to-Speech.
 - Kalkulator suara offline: penjumlahan, pengurangan, perkalian, dan pembagian (misalnya "Hitung 12 tambah 5").
+- Konversi satuan offline: panjang (mm, cm, m, km, inci, kaki), massa (mg, g, kg, ton), volume (ml, liter), waktu (detik, menit, jam, hari), data (byte, KB, MB, GB), dan suhu (Celsius, Fahrenheit, Kelvin).
 - Volume media: naik, turun, senyap, bunyikan, dan atur persentase dengan perintah "Atur volume 50 persen" (rentang 0–100).
 - Membuka aplikasi: YouTube, browser, kamera, galeri, kalkulator, Google Maps, WhatsApp, pengelola file, dan jam/alarm (bergantung aplikasi yang terpasang).
 - Pengaturan perangkat: Wi-Fi, Bluetooth, tampilan, dan suara.
