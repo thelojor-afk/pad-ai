@@ -61,6 +61,19 @@ Asisten kontrol suara untuk tablet Android, dengan target pengujian awal Redmi P
 - Gunakan akun Free saja. Jangan menambahkan metode pembayaran atau meningkatkan ke paket berbayar. Jika kuota gratis habis, aplikasi menampilkan pesan batas kuota dan tidak melakukan upgrade otomatis.
 - Jangan mengirim kata sandi, API key lain, atau data pribadi sensitif melalui chat online.
 
+## Kemampuan offline
+
+Setelah model Whisper Indonesia diunduh satu kali, pengenalan suara berjalan di perangkat tanpa internet. Perintah offline yang tersedia saat ini meliputi:
+
+- Navigasi: kembali, beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir atas/bawah.
+- Membaca teks yang terlihat di layar melalui Accessibility Service dan Android Text-to-Speech.
+- Volume: naik, turun, senyap, bunyikan.
+- Membuka aplikasi: YouTube, browser, kamera, galeri, kalkulator, Google Maps, WhatsApp, pengelola file, dan jam/alarm (bergantung aplikasi yang terpasang).
+- Pengaturan perangkat: Wi-Fi, Bluetooth, tampilan, dan suara.
+- Informasi lokal: status baterai, waktu, tanggal, dan bantuan perintah.
+
+Perintah dijalankan secara lokal. Ketersediaan aplikasi tujuan dan dukungan tiap halaman Android bergantung perangkat. Aksesibilitas harus diaktifkan secara manual. Membaca layar hanya bekerja pada teks yang diekspos aplikasi ke Accessibility Service; konten gambar/video/canvas tidak dijamin terbaca.
+
 ## Persiapan AI online
 
 1. Buat API key pada dashboard Groq: https://console.groq.com/keys.
