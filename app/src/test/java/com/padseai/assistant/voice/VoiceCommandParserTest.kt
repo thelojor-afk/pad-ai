@@ -83,4 +83,13 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("batalkan buka YouTube").action)
     }
 
+
+    @Test fun recognizesOfflineMathCommands() {
+        val sum = VoiceCommandParser.parse("Hitung 12 tambah 5")
+        assertEquals(VoiceCommandParser.Action.CALCULATE, sum.action)
+        assertEquals("12 + 5", sum.targetName)
+        assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 8 kali 4").action)
+        assertEquals(VoiceCommandParser.Action.CALCULATE, VoiceCommandParser.parse("Hitung 20 dibagi 5").action)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("jangan hitung 2 tambah 2").action)
+    }
 }
