@@ -39,3 +39,17 @@ jobs:
 
       - name: Compile and run unit tests
         run: gradle testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Verify sherpa-onnx Android ARM64 native library
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle :app:dependencies --configuration debugRuntimeClasspath --no-daemon
+          AAR="$(find "$HOME/.gradle/caches/modules-2/files-2.1" -type f -name '*.aar' | grep -i 'sherpa' | head -n 1 || true)"
+          if [ -z "$AAR" ]; then
+            echo "sherpa-onnx AAR was not found in the Gradle cache."
+            exit 1
+          fi
+          echo "Inspecting: $AAR"
+          unzip -l "$AAR" | grep -E 'jni/arm64-v8a/.*\.so
+          unzip -l "$AAR" | grep -qE 'jni/arm64-v8a/.*\.so
