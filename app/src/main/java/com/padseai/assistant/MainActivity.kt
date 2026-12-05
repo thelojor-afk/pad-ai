@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     VoiceCommandParser.Action.SET_VOLUME -> setMediaVolume(result.targetValue ?: 0, status)
+                    VoiceCommandParser.Action.CALCULATE -> status(OfflineCalculator.evaluate(result.targetName.orEmpty()))
                     VoiceCommandParser.Action.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     VoiceCommandParser.Action.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     VoiceCommandParser.Action.MUTE -> adjustVolume(AudioManager.ADJUST_MUTE)
@@ -240,7 +241,7 @@ class MainActivity : ComponentActivity() {
             .trim()
 
     private fun offlineHelpText(): String =
-        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
+        "Kemampuan offline Pad AI: navigasi kembali dan beranda, aplikasi terbaru, notifikasi, pengaturan cepat, gulir layar, baca teks layar, kontrol volume termasuk pengaturan persentase, menghitung operasi matematika dasar dengan perintah suara, membuka aplikasi berdasarkan nama, menyebutkan daftar aplikasi, serta membuka YouTube, browser, kamera, galeri, kalkulator, peta, WhatsApp, file, dan jam. Pad AI juga dapat membuka pengaturan Wi-Fi, Bluetooth, tampilan, suara, memeriksa baterai, serta memberi tahu waktu dan tanggal. Ucapkan perintah dengan jelas."
 
     private fun setMediaVolume(percent: Int, status: (String) -> Unit) {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
