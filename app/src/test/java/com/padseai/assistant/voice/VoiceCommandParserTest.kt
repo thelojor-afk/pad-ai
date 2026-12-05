@@ -14,6 +14,9 @@ class VoiceCommandParserTest {
         assertEquals("fotosintesis", question.targetName)
         assertEquals(true, OfflineKnowledge.answer(question.targetName.orEmpty()).contains("Fotosintesis"))
         assertEquals(true, OfflineKnowledge.answer("mengapa langit biru").contains("hamburan Rayleigh"))
+        assertEquals(true, OfflineKnowledge.answer("siklus air").contains("penguapan"))
+        assertEquals(true, OfflineKnowledge.answer("phishing").contains("kode OTP"))
+        assertEquals(true, OfflineKnowledge.answer("luas lingkaran").contains("π"))
         assertEquals(true, OfflineKnowledge.answer("topik tidak dikenal").contains("belum memiliki ringkasan"))
     }
     @Test fun recognizesOfflineDictionaryCommands() {
@@ -25,6 +28,10 @@ class VoiceCommandParserTest {
         assertEquals("terima kasih", OfflineDictionary.lookup(VoiceCommandParser.parse("Translate thank you").targetName.orEmpty()))
         assertEquals("beautiful", OfflineDictionary.lookup("id-en:cantik"))
         assertEquals("beautiful", OfflineDictionary.lookup("id-en:cantík"))
+        assertEquals("Sunday", OfflineDictionary.lookup("id-en:minggu"))
+        assertEquals("week", OfflineDictionary.lookup("id-en:pekan"))
+        assertEquals("Monday", OfflineDictionary.lookup("id-en:senin"))
+        assertEquals("turn on", OfflineDictionary.lookup("id-en:menyalakan"))
         assertEquals("Kata “qwerty” belum ada di kamus offline. Coba kata lain atau gunakan percakapan AI online.", OfflineDictionary.lookup("auto:qwerty"))
     }
     @Test fun recognizesNaturalIndonesianCommands() {
