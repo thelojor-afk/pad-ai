@@ -60,6 +60,14 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommandParser.Action.SHOW_HELP, VoiceCommandParser.parse("Apa yang bisa kamu lakukan").action)
     }
 
+    @Test fun recognizesVolumePercentageCommands() {
+        assertEquals(VoiceCommandParser.Action.SET_VOLUME, VoiceCommandParser.parse("Atur volume 50 persen").action)
+        assertEquals(50, VoiceCommandParser.parse("Atur volume 50 persen").targetValue)
+        assertEquals(VoiceCommandParser.Action.SET_VOLUME, VoiceCommandParser.parse("Volume 100 persen").action)
+        assertEquals(0, VoiceCommandParser.parse("Setel volume 0 persen").targetValue)
+        assertEquals(VoiceCommandParser.Action.UNKNOWN, VoiceCommandParser.parse("Atur volume 150 persen").action)
+    }
+
     @Test fun recognizesDynamicAppCommands() {
         val open = VoiceCommandParser.parse("Buka aplikasi Spotify")
         assertEquals(VoiceCommandParser.Action.OPEN_APP, open.action)
