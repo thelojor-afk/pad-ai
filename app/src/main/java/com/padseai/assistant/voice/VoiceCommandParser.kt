@@ -62,8 +62,8 @@ object VoiceCommandParser {
             val validHour = if (period.isBlank()) rawHour in 0..23 else rawHour in 1..12
             if (!validHour || minute !in 0..59) return Result(Action.UNKNOWN, "Waktu alarm tidak valid. Contoh: atur alarm jam 6 pagi atau alarm pukul 18:30.")
             val hour = when (period) {
-                "pagi" -> if (rawHour == 12) 0 else rawHour
-                "siang", "sore", "malam" -> if (rawHour == 12) 12 else rawHour + 12
+                "pagi", "malam" -> if (rawHour == 12) 0 else if (period == "malam") rawHour + 12 else rawHour
+                "siang", "sore" -> if (rawHour == 12) 12 else rawHour + 12
                 else -> rawHour
             }
             val displayTime = String.format(Locale.US, "%02d:%02d", hour, minute)
