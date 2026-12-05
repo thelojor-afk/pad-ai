@@ -53,17 +53,17 @@ object VoiceCommandParser {
 
 
         val calculation = text.removePrefix("hitung ").trim()
-            .replace(Regex("""\\btambah\\b"""), "+")
-            .replace(Regex("""\\bditambah\\b"""), "+")
-            .replace(Regex("""\\bkurang\\b"""), "-")
-            .replace(Regex("""\\bdikurangi\\b"""), "-")
-            .replace(Regex("""\\bkali\\b"""), "*")
-            .replace(Regex("""\\bdikali\\b"""), "*")
-            .replace(Regex("""\\bbagi\\b"""), "/")
-            .replace(Regex("""\\bdibagi\\b"""), "/")
+            .replace(Regex("""\btambah\b"""), "+")
+            .replace(Regex("""\bditambah\b"""), "+")
+            .replace(Regex("""\bkurang\b"""), "-")
+            .replace(Regex("""\bdikurangi\b"""), "-")
+            .replace(Regex("""\bkali\b"""), "*")
+            .replace(Regex("""\bdikali\b"""), "*")
+            .replace(Regex("""\bbagi\b"""), "/")
+            .replace(Regex("""\bdibagi\b"""), "/")
         if (text.startsWith("hitung ") && calculation.any { it.isDigit() } &&
             calculation.any { it in "+-*/" } &&
-            calculation.matches(Regex("""[0-9\\s()+*/.,-]+"""))) {
+            calculation.matches(Regex("""[0-9\s()+*/.,-]+"""))) {
             return Result(Action.CALCULATE, "Menghitung secara offline.", calculation)
         }
 
