@@ -161,6 +161,17 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("AI online siap", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
+                        Button(
+                            onClick = {
+                                if (!busy) {
+                                    conversation.clear()
+                                    draft = ""
+                                    error = "Percakapan baru dimulai."
+                                    tts?.stop()
+                                }
+                            },
+                            enabled = !busy
+                        ) { Text("CHAT BARU") }
                         Text("Suara", fontSize = 13.sp)
                         Checkbox(checked = speakReplies, onCheckedChange = { speakReplies = it })
                         IconButton(onClick = {
@@ -289,7 +300,14 @@ private fun OnlineChatScreen(onBack: () -> Unit) {
                                             tts?.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_reply")
                                         }
                                     }
-                                    .onFailure { error = it.message ?: "Tidak dapat menghubungi AI." }
+                                    .onFailure { failure ->
+                                        if (conversation.lastOrNull()?.role == "user" &&
+                                            conversation.lastOrNull()?.content == text) {
+                                            conversation.removeAt(conversation.lastIndex)
+                                        }
+                                        draft = text
+                                        error = failure.message ?: "Tidak dapat menghubungi AI. Pesan dikembalikan agar bisa dicoba lagi."
+                                    }
                                 busy = false
                             }
                         }
