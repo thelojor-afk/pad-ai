@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.graphics.Path
 import android.os.Build
 import android.speech.tts.TextToSpeech
+import android.widget.Toast
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.util.Locale
@@ -96,7 +97,7 @@ class PadAccessibilityService : AccessibilityService() {
 
     private fun speakStatus(message: String) {
         if (ttsReady) tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "pad_ai_status")
-        else android.util.Log.i(TAG, message)
+        else Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun scrollWindow(forward: Boolean) {
